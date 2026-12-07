@@ -1,0 +1,32 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local secrets & environment files
+.env
+.env.*
+!.env.example
+
+# Vertex AI Agent build artifacts & deployment state
+Agents/build/
+Agents/dist/
+Agents/*.whl
+Agents/*.egg-info/
+Agents/.adk/
+Agents/runtime-info*.json
+
+# Exported debug sessions
+sessions/
+
+# Firebase Hosting / project-specific client config
+.firebase/
+firebase-debug.log
+Frontend/.firebaserc
+Frontend/public/js/config.js
+
+# OS artifacts
+.DS_Store
+Thumbs.db

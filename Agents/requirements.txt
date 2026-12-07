@@ -1,0 +1,7 @@
+google-adk==2.11.0
+google-cloud-aiplatform[agent_engines,adk]==2.6.0
+google-cloud-firestore>=2.19.0,<3.0.0
+python-dotenv>=1.0.1,<2.0.0
+pydantic>=2.6.4
+cloudpickle==3.0.0
+build>=1.2.0

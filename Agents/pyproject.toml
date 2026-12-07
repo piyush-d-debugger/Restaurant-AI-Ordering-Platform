@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "restaurant-bot-agents"
+version = "1.0.0"
+description = "Restaurant Bot Multi-Agent ADK Runtime (Supervisor, Sales, Payment)"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["restaurant_agents*"]
+
+[tool.setuptools.package-data]
+restaurant_agents = [
+    "docs/*",
+    "docs/**/*",
+]

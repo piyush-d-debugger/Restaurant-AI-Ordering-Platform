@@ -1,0 +1,37 @@
+[
+  {
+    "id": "north-indian",
+    "name": "North Indian",
+    "order": 1,
+    "dishCount": 5,
+    "vegCount": 3
+  },
+  {
+    "id": "south-indian",
+    "name": "South Indian",
+    "order": 2,
+    "dishCount": 5,
+    "vegCount": 4
+  },
+  {
+    "id": "indo-chinese",
+    "name": "Indo-Chinese",
+    "order": 3,
+    "dishCount": 5,
+    "vegCount": 3
+  },
+  {
+    "id": "italian",
+    "name": "Italian",
+    "order": 4,
+    "dishCount": 5,
+    "vegCount": 4
+  },
+  {
+    "id": "tandoor-mughlai",
+    "name": "Tandoor & Mughlai",
+    "order": 5,
+    "dishCount": 5,
+    "vegCount": 3
+  }
+]

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#04070d" />
+  <meta name="description" content="DARBAR — Multi-Cuisine Restaurant with AI dining host, live Firestore menu, and secure Razorpay checkout." />
+  <title>DARBAR — Multi-Cuisine Restaurant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+
+  <!-- Header Bar -->
+  <header class="app-header surface">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="36" height="36" rx="11" fill="var(--accent-soft)" stroke="var(--border-accent)" stroke-width="1.5" />
+          <path d="M12 28V16C12 12.6863 14.6863 10 18 10H22C25.3137 10 28 12.6863 28 16V28" stroke="var(--accent-text)" stroke-width="2" stroke-linecap="round" />
+          <path d="M20 7V10M10 28H30M16 23L20 15L24 23H16Z" stroke="var(--accent-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>DARBAR</h1>
+        <p>DARBAR multi-cuisine restaurant</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="menuBtn" type="button" class="pill-btn">Menu</button>
+
+      <button id="checkoutBtn" type="button" class="pill-btn pill-accent">
+        <span>Checkout</span>
+        <span id="headerItemCount" class="count-badge">0</span>
+      </button>
+
+      <button id="ordersBtn" type="button" class="pill-btn">Orders</button>
+
+      <button id="authBtn" type="button" class="pill-btn auth-pill">Sign In</button>
+
+      <button id="themeBtn" type="button" class="pill-btn" aria-label="Toggle Light and Dark theme">
+        <svg id="themeSunIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg id="themeMoonIcon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Subtle Floating Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Main View 1: Minimal AI Chat Ordering Workspace -->
+  <main id="chatView" class="chat-view panel">
+    <div class="chat-shell">
+      <div id="chatStream" class="chat-stream scroll-thin"></div>
+
+      <div class="quick-prompts" aria-label="Quick prompts">
+        <button type="button" data-prompt="Show spicy vegetarian North Indian dishes">Spicy veg North Indian</button>
+        <button type="button" data-prompt="Add Paneer Tikka and Idli Sambar to my order">Add Paneer Tikka &amp; Idli Sambar</button>
+        <button type="button" data-prompt="Any dairy-free options under 400 calories?">Dairy-free &lt; 400 kcal</button>
+      </div>
+
+      <form id="chatForm" class="composer surface">
+        <input
+          id="chatInput"
+          type="text"
+          autocomplete="off"
+          placeholder="Ask DARBAR for dishes, spice levels, or add to order…"
+          aria-label="Type a message"
+          class="field composer-input"
+        />
+        <button id="chatSendBtn" type="submit" class="send-circle" aria-label="Send message">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="transform: translateX(1px);">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Main View 2: Express Checkout View -->
+  <section id="checkoutView" class="checkout-view panel scroll-thin hidden" aria-label="Express checkout">
+    <div class="checkout-shell">
+      <div class="checkout-top">
+        <div class="checkout-top-left">
+          <button id="backToChatBtn" type="button" class="btn-secondary">← Back to chat</button>
+          <h2>✦ Your express checkout</h2>
+        </div>
+        <span class="review-pill">Review before pay</span>
+      </div>
+
+      <!-- Order Summary Card -->
+      <div class="card checkout-summary-card">
+        <div class="summary-head">
+          <div>
+            <div id="checkoutHeadline" class="summary-title">0 items in your order</div>
+            <div id="checkoutSubline" class="summary-sub">Add dishes from chat or Menu</div>
+          </div>
+          <button id="editOrderInChatBtn" type="button" class="link-btn">Change ↗</button>
+        </div>
+
+        <div id="checkoutItemsList" class="checkout-items"></div>
+        <div id="checkoutAllergens" class="allergen-note hidden"></div>
+      </div>
+
+      <!-- Shipping Form + Local One-Sentence Auto-Fill -->
+      <form id="shippingForm" class="card surface stack-md" novalidate>
+        <div>
+          <h3 class="card-title">Delivery details</h3>
+          <label for="sentenceAddressInput" class="hint-label">
+            Tell AI your address in one sentence — auto-fills locally
+          </label>
+          <div class="sentence-row">
+            <input
+              id="sentenceAddressInput"
+              type="text"
+              placeholder="e.g. Rahul Sharma, 9876543210, Flat 12 MG Road, Jaipur, Rajasthan 302001"
+              class="field input-md"
+            />
+            <button id="autofillSentenceBtn" type="button" class="btn-soft">Auto-fill locally</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="shipName">Full name</label>
+            <input id="shipName" type="text" required minlength="2" maxlength="100" placeholder="Your full name" class="field input-lg" />
+          </div>
+          <div class="field-group">
+            <label for="shipPhone">Mobile number</label>
+            <input id="shipPhone" type="tel" required minlength="10" maxlength="17" placeholder="10-digit mobile" class="field input-lg" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="shipAddress">Address</label>
+          <input id="shipAddress" type="text" required minlength="5" maxlength="300" placeholder="House / flat, street, area" class="field input-lg" />
+        </div>
+
+        <div class="grid-3">
+          <div class="field-group">
+            <label for="shipCity">City</label>
+            <input id="shipCity" type="text" required minlength="2" maxlength="100" placeholder="City" class="field input-lg" />
+          </div>
+          <div class="field-group">
+            <label for="shipState">State</label>
+            <input id="shipState" type="text" required minlength="2" maxlength="100" placeholder="State" class="field input-lg" />
+          </div>
+          <div class="field-group">
+            <label for="shipPincode">Pincode</label>
+            <input id="shipPincode" type="text" required pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN" class="field input-lg" />
+          </div>
+        </div>
+      </form>
+
+      <!-- Grand Total & Razorpay CTA -->
+      <div class="card surface stack-sm">
+        <div class="total-row">
+          <span>Grand total</span>
+          <strong id="checkoutGrandTotal">₹0</strong>
+        </div>
+        <p class="muted-xs">Final item prices and totals are confirmed on our server before checkout opens.</p>
+        <button id="payRazorpayBtn" type="button" class="pay-cta">🔒 Review &amp; pay with Razorpay →</button>
+        <p id="payStatus" class="pay-status"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu Modal ("Pure Veg" & "Cuisines v" + 25 Dish Cards) -->
+  <div id="menuModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="menuSearch">
+    <div class="modal-window menu-window panel msg-anim">
+      <div class="modal-bar surface">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <input id="menuSearch" type="search" placeholder="Search dishes, cuisine, allergens..." aria-label="Search menu" class="field search-input" />
+        </div>
+        <button id="closeMenuBtn" type="button" class="icon-close" aria-label="Close menu">✕</button>
+      </div>
+
+      <div class="filter-bar surface">
+        <button id="pureVegBtn" type="button" class="filter-pill">Pure Veg</button>
+
+        <div class="dropdown-wrap">
+          <button id="cuisinesBtn" type="button" class="filter-pill">
+            <span id="cuisinesBtnLabel">Cuisines</span>
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div id="cuisinesDropdown" class="dropdown-menu panel hidden">
+            <button type="button" data-cuisine-opt="all">All Cuisines</button>
+            <button type="button" data-cuisine-opt="tandoor-mughlai">Tandoor &amp; Mughlai</button>
+            <button type="button" data-cuisine-opt="north-indian">North Indian</button>
+            <button type="button" data-cuisine-opt="south-indian">South Indian</button>
+            <button type="button" data-cuisine-opt="indo-chinese">Indo-Chinese</button>
+            <button type="button" data-cuisine-opt="italian">Italian</button>
+          </div>
+        </div>
+
+        <span id="menuCount" class="menu-count"></span>
+      </div>
+
+      <div id="menuCardsContainer" class="menu-grid scroll-thin"></div>
+    </div>
+  </div>
+
+  <!-- Orders History Modal -->
+  <div id="ordersModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ordersTitle">
+    <div class="modal-window orders-window panel msg-anim">
+      <div class="modal-head">
+        <div>
+          <span class="badge-soft">DARBAR ORDERS</span>
+          <h3 id="ordersTitle">My Order History</h3>
+        </div>
+        <div class="orders-head-actions">
+          <button id="refreshOrdersBtn" type="button" class="btn-secondary">Refresh</button>
+          <button id="closeOrdersBtn" type="button" class="icon-close" aria-label="Close orders">✕</button>
+        </div>
+      </div>
+      <div id="ordersList" class="orders-scroll scroll-thin"></div>
+    </div>
+  </div>
+
+  <!-- Dish Detail Modal -->
+  <div id="dishModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dishModalTitle">
+    <div class="modal-window dish-window panel msg-anim">
+      <button id="closeDishBtn" type="button" class="icon-close float-close" aria-label="Close dish details">✕</button>
+      <div id="dishModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Sign-In / Account Modal (1st Demo Style + Firebase Auth) -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authHeading">
+    <div class="modal-window auth-window auth-modal-card panel msg-anim">
+      <button id="closeAuthBtn" type="button" class="auth-x" aria-label="Close sign-in">✕</button>
+
+      <div class="auth-logo">
+        <div class="brand-logo small" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="36" height="36" rx="11" fill="var(--accent-soft)" stroke="var(--border-accent)" stroke-width="1.5" />
+            <path d="M12 28V16C12 12.6863 14.6863 10 18 10H22C25.3137 10 28 12.6863 28 16V28" stroke="var(--accent-text)" stroke-width="2" stroke-linecap="round" />
+            <path d="M20 7V10M10 28H30M16 23L20 15L24 23H16Z" stroke="var(--accent-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <span>DARBAR<small>MULTI-CUISINE AI</small></span>
+      </div>
+
+      <h2 id="authHeading" class="auth-heading">Welcome back.</h2>
+      <p id="authModalPrompt" class="auth-prompt">Sign in to order dishes and chat with our host.</p>
+
+      <div id="signedInPanel" class="stack-sm hidden">
+        <div class="card surface">
+          <div id="accountNameDisplay" class="account-name"></div>
+          <div id="accountEmailDisplay" class="muted-xs"></div>
+        </div>
+        <button id="signOutBtn" type="button" class="google-pill-btn">Sign out</button>
+      </div>
+
+      <div id="signInPanel" class="stack-sm">
+        <form id="emailAuthForm" class="auth-form">
+          <div class="field-group">
+            <label for="authEmailInput">Email</label>
+            <input id="authEmailInput" type="email" required placeholder="you@example.com" class="field input-md" />
+          </div>
+          <div class="field-group">
+            <label for="authPasswordInput">Password</label>
+            <input id="authPasswordInput" type="password" required minlength="6" placeholder="Minimum 6 characters" class="field input-md" />
+          </div>
+          <p id="authErrorMsg" class="error-text hidden"></p>
+          <button id="emailAuthSubmitBtn" type="submit" class="auth-pill-primary">Sign in with email ↗</button>
+        </form>
+
+        <button id="googleSignInBtn" type="button" class="google-pill-btn">Continue with Google</button>
+
+        <p class="auth-switch-line">
+          <span id="authSwitchLabel">New here?</span>
+          <button id="authSwitchBtn" type="button">Create account</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Razorpay Payment Result / Receipt Modal -->
+  <div id="receiptModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+    <div class="modal-window receipt-window panel msg-anim">
+      <div class="modal-head">
+        <div>
+          <span id="receiptEyebrow" class="badge-soft">RAZORPAY TEST MODE</span>
+          <h3 id="receiptTitle"></h3>
+        </div>
+        <button id="closeReceiptBtn" type="button" class="icon-close" aria-label="Close receipt">✕</button>
+      </div>
+
+      <p id="receiptDesc" class="muted-sm"></p>
+
+      <div id="receiptDetailsBox" class="receipt-box surface hidden">
+        <div id="receiptItems" class="stack-xs"></div>
+        <div class="receipt-meta">
+          <div><strong>Reference:</strong> <span id="receiptRef"></span></div>
+          <div><strong>Delivery:</strong> <span id="receiptAddress"></span></div>
+        </div>
+        <div class="receipt-total-row">
+          <span>Grand total</span>
+          <strong id="receiptTotal"></strong>
+        </div>
+      </div>
+
+      <p id="receiptNote" class="muted-xs"></p>
+      <button id="doneReceiptBtn" type="button" class="btn-primary full-w">Done</button>
+    </div>
+  </div>
+
+</body>
+</html>

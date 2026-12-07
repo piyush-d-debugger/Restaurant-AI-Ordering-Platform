@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.whl
+build/
+dist/
+*.egg-info/
+.adk/
+runtime-info*.json
+.pytest_cache/

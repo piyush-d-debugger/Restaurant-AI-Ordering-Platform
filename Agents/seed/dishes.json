@@ -1,0 +1,1537 @@
+[
+  {
+    "id": "north-indian-01-paneer-butter-masala",
+    "name": "Paneer Butter Masala",
+    "description": "Soft paneer cubes in a rich, mildly sweet tomato-butter-cashew gravy.",
+    "cuisineId": "north-indian",
+    "cuisineName": "North Indian",
+    "dishNumber": 1,
+    "origin": "Delhi / Punjab",
+    "type": "Main course",
+    "isVeg": true,
+    "isVegan": false,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 2,
+      "label": "Mild",
+      "note": "Kashmiri chilli; sweet-creamy gravy"
+    },
+    "serving": {
+      "label": "1 cup",
+      "grams": 250
+    },
+    "nutrition": {
+      "calories": 480,
+      "protein": 18,
+      "carbs": 14,
+      "fat": 38,
+      "fiber": 3,
+      "sodium": 850
+    },
+    "ingredients": [
+      "Paneer",
+      "tomato",
+      "butter",
+      "cream",
+      "cashew paste",
+      "Kashmiri chilli",
+      "garam masala",
+      "kasuri methi"
+    ],
+    "allergens": [
+      "dairy",
+      "tree-nuts"
+    ],
+    "dietNotes": "Vegetarian; gluten-free",
+    "allergenNotes": "Dairy, tree nuts (cashew)",
+    "info": [
+      "One of the most-ordered vegetarian mains in Indian restaurants.",
+      "Paneer supplies protein and calcium, but butter, cream and cashew paste make the dish calorie-dense.",
+      "Ask for less butter and cream for a lighter version."
+    ],
+    "steps": [
+      "Simmer tomato, onion and cashews, then blend smooth.",
+      "Cook the purée with butter and spices.",
+      "Add cream and kasuri methi.",
+      "Fold in paneer cubes and heat through."
+    ],
+    "servedWith": "Butter naan, jeera rice",
+    "files": {
+      "md": "food-docs/md/north-indian-01-paneer-butter-masala.md",
+      "docx": "food-docs/docx/north-indian-01-paneer-butter-masala.docx"
+    },
+    "priceInr": 310,
+    "imageUrl": "./assets/dishes/north-indian-01-paneer-butter-masala.webp"
+  },
+  {
+    "id": "north-indian-02-dal-makhani",
+    "name": "Dal Makhani",
+    "description": "Black lentils and kidney beans slow-cooked with butter and cream into a velvety, smoky dal.",
+    "cuisineId": "north-indian",
+    "cuisineName": "North Indian",
+    "dishNumber": 2,
+    "origin": "Punjab",
+    "type": "Main course (lentils)",
+    "isVeg": true,
+    "isVegan": false,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 1,
+      "label": "Very mild",
+      "note": "Rich and creamy rather than hot"
+    },
+    "serving": {
+      "label": "1 cup",
+      "grams": 240
+    },
+    "nutrition": {
+      "calories": 350,
+      "protein": 14,
+      "carbs": 38,
+      "fat": 16,
+      "fiber": 9,
+      "sodium": 600
+    },
+    "ingredients": [
+      "Whole black lentils (urad)",
+      "kidney beans",
+      "butter",
+      "cream",
+      "tomato",
+      "ginger-garlic"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "dietNotes": "Vegetarian; gluten-free",
+    "allergenNotes": "Dairy",
+    "info": [
+      "Traditionally simmered for 6-8 hours, giving its deep, creamy texture.",
+      "Provides plant protein, iron and about 9 g of fibre per serving.",
+      "Soak the lentils overnight for even cooking."
+    ],
+    "steps": [
+      "Soak lentils and beans overnight.",
+      "Pressure-cook until very soft.",
+      "Simmer with tomato purée and butter for 1+ hour.",
+      "Finish with cream."
+    ],
+    "servedWith": "Tandoori roti, jeera rice",
+    "files": {
+      "md": "food-docs/md/north-indian-02-dal-makhani.md",
+      "docx": "food-docs/docx/north-indian-02-dal-makhani.docx"
+    },
+    "priceInr": 260,
+    "imageUrl": "./assets/dishes/north-indian-02-dal-makhani.avif"
+  },
+  {
+    "id": "north-indian-03-chole-masala",
+    "name": "Chole Masala",
+    "description": "Spiced chickpeas simmered in a tangy onion-tomato gravy.",
+    "cuisineId": "north-indian",
+    "cuisineName": "North Indian",
+    "dishNumber": 3,
+    "origin": "Punjab",
+    "type": "Main course",
+    "isVeg": true,
+    "isVegan": true,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 3,
+      "label": "Medium",
+      "note": "Green chilli, red chilli and tangy amchur"
+    },
+    "serving": {
+      "label": "1 cup",
+      "grams": 240
+    },
+    "nutrition": {
+      "calories": 280,
+      "protein": 13,
+      "carbs": 40,
+      "fat": 8,
+      "fiber": 11,
+      "sodium": 550
+    },
+    "ingredients": [
+      "Chickpeas",
+      "onion",
+      "tomato",
+      "ginger",
+      "amchur",
+      "coriander",
+      "chole spice blend"
+    ],
+    "allergens": [],
+    "dietNotes": "Vegan; gluten-free",
+    "allergenNotes": "None of the major allergens (legume)",
+    "info": [
+      "Chickpeas give plant protein and about 11 g of fibre per serving.",
+      "Amchur (dried mango powder) adds tang without extra fat.",
+      "Cooking dried chickpeas from scratch tastes better than canned."
+    ],
+    "steps": [
+      "Soak chickpeas overnight and pressure-cook.",
+      "Sauté onion, ginger and tomato into a thick masala.",
+      "Add spices and chickpeas with a little cooking liquid.",
+      "Simmer 15 minutes and finish with amchur."
+    ],
+    "servedWith": "Bhature, kulcha or rice",
+    "files": {
+      "md": "food-docs/md/north-indian-03-chole-masala.md",
+      "docx": "food-docs/docx/north-indian-03-chole-masala.docx"
+    },
+    "priceInr": 210,
+    "imageUrl": "./assets/dishes/north-indian-03-chole-masala.jpg"
+  },
+  {
+    "id": "north-indian-04-butter-chicken",
+    "name": "Butter Chicken",
+    "description": "Tandoori-style chicken in a silky, creamy tomato and butter sauce.",
+    "cuisineId": "north-indian",
+    "cuisineName": "North Indian",
+    "dishNumber": 4,
+    "origin": "Delhi",
+    "type": "Main course",
+    "isVeg": false,
+    "isVegan": false,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 2,
+      "label": "Mild",
+      "note": "Kashmiri chilli adds colour more than heat"
+    },
+    "serving": {
+      "label": "1 cup",
+      "grams": 300
+    },
+    "nutrition": {
+      "calories": 490,
+      "protein": 32,
+      "carbs": 12,
+      "fat": 34,
+      "fiber": 2,
+      "sodium": 900
+    },
+    "ingredients": [
+      "Chicken thigh",
+      "tomato",
+      "butter",
+      "cream",
+      "ginger-garlic",
+      "Kashmiri chilli",
+      "garam masala",
+      "kasuri methi"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "dietNotes": "Non-vegetarian; gluten-free",
+    "allergenNotes": "Dairy",
+    "info": [
+      "Developed in 1950s Delhi to reuse leftover tandoori chicken in a tomato-butter gravy.",
+      "High in protein, but cream and butter raise saturated fat; part yogurt lightens it.",
+      "Kasuri methi added at the end gives the signature aroma."
+    ],
+    "steps": [
+      "Marinate chicken in yogurt and spices for 2+ hours.",
+      "Grill or sear the chicken until charred.",
+      "Simmer tomato purée with butter and spices.",
+      "Add chicken and cream; finish with kasuri methi."
+    ],
+    "servedWith": "Garlic naan, jeera rice",
+    "files": {
+      "md": "food-docs/md/north-indian-04-butter-chicken.md",
+      "docx": "food-docs/docx/north-indian-04-butter-chicken.docx"
+    },
+    "priceInr": 350,
+    "imageUrl": "./assets/dishes/north-indian-04-butter-chicken.avif"
+  },
+  {
+    "id": "north-indian-05-kadai-chicken",
+    "name": "Kadai Chicken",
+    "description": "Chicken cooked in a wok with capsicum and freshly ground, fiery kadai spices.",
+    "cuisineId": "north-indian",
+    "cuisineName": "North Indian",
+    "dishNumber": 5,
+    "origin": "Punjab / North-West Frontier",
+    "type": "Main course",
+    "isVeg": false,
+    "isVegan": false,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 4,
+      "label": "Hot",
+      "note": "Freshly ground coriander and dried red chilli"
+    },
+    "serving": {
+      "label": "1 cup",
+      "grams": 260
+    },
+    "nutrition": {
+      "calories": 400,
+      "protein": 34,
+      "carbs": 10,
+      "fat": 25,
+      "fiber": 3,
+      "sodium": 900
+    },
+    "ingredients": [
+      "Chicken",
+      "capsicum",
+      "onion",
+      "tomato",
+      "coarsely ground coriander seeds",
+      "dried red chilli"
+    ],
+    "allergens": [],
+    "dietNotes": "Non-vegetarian; gluten-free",
+    "allergenNotes": "None of the major allergens",
+    "info": [
+      "Named after the kadai, the wok-like pan it is cooked in.",
+      "Coarse, freshly ground kadai masala gives it a strong aroma.",
+      "Capsicum adds vitamin C and crunch."
+    ],
+    "steps": [
+      "Dry-roast and coarsely grind coriander and red chilli.",
+      "Sear chicken with onion and ginger-garlic.",
+      "Add tomato and kadai masala; cook until thick.",
+      "Add capsicum and cook briefly."
+    ],
+    "servedWith": "Tandoori roti, onion salad",
+    "files": {
+      "md": "food-docs/md/north-indian-05-kadai-chicken.md",
+      "docx": "food-docs/docx/north-indian-05-kadai-chicken.docx"
+    },
+    "priceInr": 340,
+    "imageUrl": "./assets/dishes/north-indian-05-kadai-chicken.avif"
+  },
+  {
+    "id": "south-indian-01-masala-dosa",
+    "name": "Masala Dosa",
+    "description": "A crisp fermented rice-and-lentil crepe filled with spiced potato.",
+    "cuisineId": "south-indian",
+    "cuisineName": "South Indian",
+    "dishNumber": 1,
+    "origin": "Karnataka / Tamil Nadu",
+    "type": "Breakfast / all-day main",
+    "isVeg": true,
+    "isVegan": true,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 2,
+      "label": "Mild",
+      "note": "Heat from chutney and spiced potato"
+    },
+    "serving": {
+      "label": "1 large dosa with chutney",
+      "grams": 250
+    },
+    "nutrition": {
+      "calories": 380,
+      "protein": 8,
+      "carbs": 58,
+      "fat": 13,
+      "fiber": 4,
+      "sodium": 650
+    },
+    "ingredients": [
+      "Fermented rice and urad dal batter",
+      "potato",
+      "onion",
+      "mustard seeds",
+      "curry leaves",
+      "coconut chutney"
+    ],
+    "allergens": [],
+    "dietNotes": "Vegan; gluten-free",
+    "allergenNotes": "None common (coconut in chutney)",
+    "info": [
+      "Fermenting the batter for 8-12 hours makes it lighter and easier to digest.",
+      "Served with sambar, which adds protein and fibre.",
+      "Cooking with less oil on a non-stick tawa cuts calories."
+    ],
+    "steps": [
+      "Soak and grind rice and urad dal; ferment 8-12 hours.",
+      "Temper boiled potato with mustard seeds and onion.",
+      "Spread batter thinly on a hot tawa until crisp.",
+      "Fill with potato masala and fold."
+    ],
+    "servedWith": "Sambar, coconut chutney, filter coffee",
+    "files": {
+      "md": "food-docs/md/south-indian-01-masala-dosa.md",
+      "docx": "food-docs/docx/south-indian-01-masala-dosa.docx"
+    },
+    "priceInr": 160,
+    "imageUrl": "./assets/dishes/south-indian-01-masala-dosa.jpg"
+  },
+  {
+    "id": "south-indian-02-idli-sambar",
+    "name": "Idli Sambar",
+    "description": "Soft steamed rice-lentil cakes served with a tangy vegetable-lentil stew.",
+    "cuisineId": "south-indian",
+    "cuisineName": "South Indian",
+    "dishNumber": 2,
+    "origin": "Tamil Nadu / Karnataka",
+    "type": "Breakfast",
+    "isVeg": true,
+    "isVegan": true,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 2,
+      "label": "Mild",
+      "note": "Sambar has mild tamarind-chilli heat"
+    },
+    "serving": {
+      "label": "3 idlis with sambar",
+      "grams": 300
+    },
+    "nutrition": {
+      "calories": 250,
+      "protein": 9,
+      "carbs": 46,
+      "fat": 3,
+      "fiber": 6,
+      "sodium": 600
+    },
+    "ingredients": [
+      "Fermented rice and urad dal batter",
+      "toor dal",
+      "mixed vegetables",
+      "tamarind",
+      "sambar powder"
+    ],
+    "allergens": [],
+    "dietNotes": "Vegan; gluten-free",
+    "allergenNotes": "None common",
+    "info": [
+      "Idlis are steamed with no oil, making this one of the lowest-fat restaurant meals.",
+      "Fermentation improves digestibility and B-vitamin content.",
+      "Sambar adds lentil protein and vegetable fibre."
+    ],
+    "steps": [
+      "Ferment idli batter 8-12 hours.",
+      "Steam in idli moulds for 10-12 minutes.",
+      "Cook toor dal with vegetables and sambar powder.",
+      "Temper with mustard and curry leaves; serve hot."
+    ],
+    "servedWith": "Coconut chutney, filter coffee",
+    "files": {
+      "md": "food-docs/md/south-indian-02-idli-sambar.md",
+      "docx": "food-docs/docx/south-indian-02-idli-sambar.docx"
+    },
+    "priceInr": 120,
+    "imageUrl": "./assets/dishes/south-indian-02-idli-sambar.webp"
+  },
+  {
+    "id": "south-indian-03-medu-vada",
+    "name": "Medu Vada",
+    "description": "Crisp, doughnut-shaped fritters made from spiced urad dal, fluffy inside.",
+    "cuisineId": "south-indian",
+    "cuisineName": "South Indian",
+    "dishNumber": 3,
+    "origin": "Tamil Nadu / Karnataka",
+    "type": "Snack / breakfast",
+    "isVeg": true,
+    "isVegan": true,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 1,
+      "label": "Very mild",
+      "note": "Green chilli and black pepper"
+    },
+    "serving": {
+      "label": "2 vadas",
+      "grams": 120
+    },
+    "nutrition": {
+      "calories": 290,
+      "protein": 10,
+      "carbs": 30,
+      "fat": 15,
+      "fiber": 4,
+      "sodium": 450
+    },
+    "ingredients": [
+      "Urad dal",
+      "green chilli",
+      "ginger",
+      "black pepper",
+      "curry leaves",
+      "asafoetida"
+    ],
+    "allergens": [],
+    "dietNotes": "Vegan; gluten-free",
+    "allergenNotes": "None common",
+    "info": [
+      "Urad dal provides plant protein and iron.",
+      "Deep-frying adds oil; an appe pan or air fryer reduces it.",
+      "Whip the batter well so the vadas are fluffy inside and crisp outside."
+    ],
+    "steps": [
+      "Soak urad dal and grind into a thick, fluffy batter.",
+      "Mix in chilli, pepper and curry leaves.",
+      "Shape rings with wet hands.",
+      "Deep-fry until golden."
+    ],
+    "servedWith": "Sambar, coconut chutney",
+    "files": {
+      "md": "food-docs/md/south-indian-03-medu-vada.md",
+      "docx": "food-docs/docx/south-indian-03-medu-vada.docx"
+    },
+    "priceInr": 130,
+    "imageUrl": "./assets/dishes/south-indian-03-medu-vada.jpg"
+  },
+  {
+    "id": "south-indian-04-onion-uttapam",
+    "name": "Onion Uttapam",
+    "description": "A thick, soft South Indian pancake topped with onion, tomato and chilli.",
+    "cuisineId": "south-indian",
+    "cuisineName": "South Indian",
+    "dishNumber": 4,
+    "origin": "Tamil Nadu",
+    "type": "Breakfast / main",
+    "isVeg": true,
+    "isVegan": true,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 1,
+      "label": "Very mild",
+      "note": "Green chilli on top"
+    },
+    "serving": {
+      "label": "1 large uttapam",
+      "grams": 200
+    },
+    "nutrition": {
+      "calories": 320,
+      "protein": 8,
+      "carbs": 50,
+      "fat": 9,
+      "fiber": 3,
+      "sodium": 500
+    },
+    "ingredients": [
+      "Fermented dosa batter",
+      "onion",
+      "tomato",
+      "green chilli",
+      "coriander"
+    ],
+    "allergens": [],
+    "dietNotes": "Vegan; gluten-free",
+    "allergenNotes": "None common",
+    "info": [
+      "A thicker, softer pancake than dosa, with vegetables cooked into the top.",
+      "More filling than dosa for similar calories.",
+      "Add carrot or capsicum for extra fibre."
+    ],
+    "steps": [
+      "Pour thick batter onto a hot tawa.",
+      "Scatter onion, tomato and chilli on top.",
+      "Drizzle oil and cook covered.",
+      "Flip briefly and serve."
+    ],
+    "servedWith": "Sambar, coconut chutney",
+    "files": {
+      "md": "food-docs/md/south-indian-04-onion-uttapam.md",
+      "docx": "food-docs/docx/south-indian-04-onion-uttapam.docx"
+    },
+    "priceInr": 150,
+    "imageUrl": "./assets/dishes/south-indian-04-onion-uttapam.jpg"
+  },
+  {
+    "id": "south-indian-05-chicken-chettinad",
+    "name": "Chicken Chettinad",
+    "description": "Chicken in a peppery, aromatic curry of freshly roasted Chettinad spices.",
+    "cuisineId": "south-indian",
+    "cuisineName": "South Indian",
+    "dishNumber": 5,
+    "origin": "Chettinad, Tamil Nadu",
+    "type": "Main course",
+    "isVeg": false,
+    "isVegan": false,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 4,
+      "label": "Hot",
+      "note": "Black pepper and freshly ground spices"
+    },
+    "serving": {
+      "label": "1 cup",
+      "grams": 260
+    },
+    "nutrition": {
+      "calories": 430,
+      "protein": 33,
+      "carbs": 9,
+      "fat": 29,
+      "fiber": 3,
+      "sodium": 900
+    },
+    "ingredients": [
+      "Chicken",
+      "black pepper",
+      "fennel",
+      "star anise",
+      "kalpasi (stone flower)",
+      "curry leaves",
+      "coconut"
+    ],
+    "allergens": [],
+    "dietNotes": "Non-vegetarian; gluten-free",
+    "allergenNotes": "None major (coconut)",
+    "info": [
+      "Chettinad cooking is known for pungent, freshly roasted and ground spices.",
+      "Black pepper, not only chilli, supplies much of the heat.",
+      "Kalpasi gives its distinctive earthy aroma."
+    ],
+    "steps": [
+      "Dry-roast and grind the Chettinad masala.",
+      "Sauté onion, tomato and ginger-garlic.",
+      "Add chicken and masala; cook until tender.",
+      "Finish with curry leaves and coconut."
+    ],
+    "servedWith": "Parotta, steamed rice",
+    "files": {
+      "md": "food-docs/md/south-indian-05-chicken-chettinad.md",
+      "docx": "food-docs/docx/south-indian-05-chicken-chettinad.docx"
+    },
+    "priceInr": 330,
+    "imageUrl": "./assets/dishes/south-indian-05-chicken-chettinad.jpg"
+  },
+  {
+    "id": "indo-chinese-01-veg-hakka-noodles",
+    "name": "Veg Hakka Noodles",
+    "description": "Wok-tossed noodles with crunchy vegetables in a soy-chilli sauce.",
+    "cuisineId": "indo-chinese",
+    "cuisineName": "Indo-Chinese",
+    "dishNumber": 1,
+    "origin": "Kolkata (Hakka Chinese community)",
+    "type": "Noodles",
+    "isVeg": true,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "spice": {
+      "level": 2,
+      "label": "Mild",
+      "note": "Green chilli and chilli sauce"
+    },
+    "serving": {
+      "label": "1.5 cups",
+      "grams": 300
+    },
+    "nutrition": {
+      "calories": 420,
+      "protein": 10,
+      "carbs": 66,
+      "fat": 13,
+      "fiber": 5,
+      "sodium": 1100
+    },
+    "ingredients": [
+      "Wheat noodles",
+      "cabbage",
+      "carrot",
+      "capsicum",
+      "spring onion",
+      "soy sauce",
+      "vinegar",
+      "green chilli"
+    ],
+    "allergens": [
+      "wheat",
+      "soy"
+    ],
+    "dietNotes": "Vegetarian",
+    "allergenNotes": "Wheat, soy",
+    "info": [
+      "Indo-Chinese cuisine developed with the Hakka Chinese community of Kolkata.",
+      "High-heat wok cooking gives the 'wok hei' smoky flavour.",
+      "Add more vegetables to raise fibre; soy sauce is high in sodium."
+    ],
+    "steps": [
+      "Boil noodles until just done and toss in oil.",
+      "Stir-fry sliced vegetables on high heat.",
+      "Add noodles, soy sauce, vinegar and chilli sauce.",
+      "Toss and serve hot."
+    ],
+    "servedWith": "Veg Manchurian, chilli garlic sauce",
+    "files": {
+      "md": "food-docs/md/indo-chinese-01-veg-hakka-noodles.md",
+      "docx": "food-docs/docx/indo-chinese-01-veg-hakka-noodles.docx"
+    },
+    "priceInr": 210,
+    "imageUrl": "./assets/dishes/indo-chinese-01-veg-hakka-noodles.jpg"
+  },
+  {
+    "id": "indo-chinese-02-veg-manchurian",
+    "name": "Veg Manchurian (Gravy)",
+    "description": "Crisp vegetable balls in a glossy, garlicky soy-chilli gravy.",
+    "cuisineId": "indo-chinese",
+    "cuisineName": "Indo-Chinese",
+    "dishNumber": 2,
+    "origin": "Mumbai (credited to chef Nelson Wang)",
+    "type": "Main / starter",
+    "isVeg": true,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "spice": {
+      "level": 3,
+      "label": "Medium",
+      "note": "Soy-chilli-garlic gravy"
+    },
+    "serving": {
+      "label": "1 cup",
+      "grams": 250
+    },
+    "nutrition": {
+      "calories": 350,
+      "protein": 6,
+      "carbs": 38,
+      "fat": 19,
+      "fiber": 4,
+      "sodium": 1200
+    },
+    "ingredients": [
+      "Cabbage-carrot balls",
+      "corn flour",
+      "ginger",
+      "garlic",
+      "soy sauce",
+      "chilli sauce",
+      "spring onion"
+    ],
+    "allergens": [
+      "wheat",
+      "soy"
+    ],
+    "dietNotes": "Vegetarian",
+    "allergenNotes": "Wheat, soy",
+    "info": [
+      "An Indian invention, widely credited to a Mumbai chef in the 1970s.",
+      "Fried vegetable balls absorb oil; baking or air-frying lowers fat.",
+      "Sauce is high in sodium."
+    ],
+    "steps": [
+      "Mix grated vegetables with corn flour and shape balls.",
+      "Fry until golden.",
+      "Sauté garlic, ginger and chilli; add soy and stock.",
+      "Thicken with a corn flour slurry and add the balls."
+    ],
+    "servedWith": "Fried rice, noodles",
+    "files": {
+      "md": "food-docs/md/indo-chinese-02-veg-manchurian.md",
+      "docx": "food-docs/docx/indo-chinese-02-veg-manchurian.docx"
+    },
+    "priceInr": 220,
+    "imageUrl": "./assets/dishes/indo-chinese-02-veg-manchurian.jpg"
+  },
+  {
+    "id": "indo-chinese-03-chilli-paneer",
+    "name": "Chilli Paneer",
+    "description": "Crispy paneer tossed with capsicum, onion and a spicy soy-chilli sauce.",
+    "cuisineId": "indo-chinese",
+    "cuisineName": "Indo-Chinese",
+    "dishNumber": 3,
+    "origin": "India (Indo-Chinese)",
+    "type": "Starter / main",
+    "isVeg": true,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "spice": {
+      "level": 3,
+      "label": "Medium",
+      "note": "Green chilli and chilli sauce"
+    },
+    "serving": {
+      "label": "1 cup",
+      "grams": 220
+    },
+    "nutrition": {
+      "calories": 410,
+      "protein": 19,
+      "carbs": 17,
+      "fat": 29,
+      "fiber": 3,
+      "sodium": 1050
+    },
+    "ingredients": [
+      "Paneer",
+      "capsicum",
+      "onion",
+      "soy sauce",
+      "green chilli",
+      "chilli sauce",
+      "corn flour"
+    ],
+    "allergens": [
+      "dairy",
+      "wheat",
+      "soy"
+    ],
+    "dietNotes": "Vegetarian",
+    "allergenNotes": "Dairy, soy, wheat",
+    "info": [
+      "One of the best-selling vegetarian starters.",
+      "Available 'dry' or in gravy.",
+      "Pan-searing the paneer instead of deep-frying cuts fat."
+    ],
+    "steps": [
+      "Coat paneer in corn flour and fry until golden.",
+      "Stir-fry onion, capsicum and chilli.",
+      "Add soy and chilli sauces.",
+      "Toss in paneer, plus gravy if desired."
+    ],
+    "servedWith": "Fried rice, noodles",
+    "files": {
+      "md": "food-docs/md/indo-chinese-03-chilli-paneer.md",
+      "docx": "food-docs/docx/indo-chinese-03-chilli-paneer.docx"
+    },
+    "priceInr": 250,
+    "imageUrl": "./assets/dishes/indo-chinese-03-chilli-paneer.webp"
+  },
+  {
+    "id": "indo-chinese-04-chicken-schezwan-fried-rice",
+    "name": "Chicken Schezwan Fried Rice",
+    "description": "Wok-fried rice with chicken and egg in a fiery red Schezwan sauce.",
+    "cuisineId": "indo-chinese",
+    "cuisineName": "Indo-Chinese",
+    "dishNumber": 4,
+    "origin": "India (Indo-Chinese)",
+    "type": "Rice",
+    "isVeg": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "spice": {
+      "level": 3,
+      "label": "Medium",
+      "note": "Red chilli Schezwan sauce"
+    },
+    "serving": {
+      "label": "1.5 cups",
+      "grams": 330
+    },
+    "nutrition": {
+      "calories": 520,
+      "protein": 24,
+      "carbs": 68,
+      "fat": 16,
+      "fiber": 3,
+      "sodium": 1150
+    },
+    "ingredients": [
+      "Cooked rice",
+      "chicken",
+      "egg",
+      "Schezwan sauce",
+      "spring onion",
+      "soy sauce"
+    ],
+    "allergens": [
+      "wheat",
+      "soy",
+      "egg"
+    ],
+    "dietNotes": "Non-vegetarian",
+    "allergenNotes": "Egg, soy, wheat",
+    "info": [
+      "Schezwan sauce here is an Indian adaptation using red chilli and garlic.",
+      "Cool leftover rice quickly and reheat until steaming hot.",
+      "A full meal with protein and carbs in one dish."
+    ],
+    "steps": [
+      "Use cold, cooked rice.",
+      "Scramble egg and stir-fry chicken.",
+      "Add vegetables and rice on high heat.",
+      "Season with Schezwan and soy sauce."
+    ],
+    "servedWith": "Chilli chicken, Manchurian",
+    "files": {
+      "md": "food-docs/md/indo-chinese-04-chicken-schezwan-fried-rice.md",
+      "docx": "food-docs/docx/indo-chinese-04-chicken-schezwan-fried-rice.docx"
+    },
+    "priceInr": 260,
+    "imageUrl": "./assets/dishes/indo-chinese-04-chicken-schezwan-fried-rice.webp"
+  },
+  {
+    "id": "indo-chinese-05-chilli-chicken",
+    "name": "Chilli Chicken",
+    "description": "Crispy fried chicken tossed in a hot, tangy soy-chilli sauce with capsicum.",
+    "cuisineId": "indo-chinese",
+    "cuisineName": "Indo-Chinese",
+    "dishNumber": 5,
+    "origin": "India (Indo-Chinese)",
+    "type": "Starter / main",
+    "isVeg": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "spice": {
+      "level": 4,
+      "label": "Hot",
+      "note": "Green chilli and chilli sauce"
+    },
+    "serving": {
+      "label": "1 cup",
+      "grams": 230
+    },
+    "nutrition": {
+      "calories": 480,
+      "protein": 30,
+      "carbs": 15,
+      "fat": 32,
+      "fiber": 2,
+      "sodium": 1100
+    },
+    "ingredients": [
+      "Chicken",
+      "egg",
+      "corn flour",
+      "soy sauce",
+      "green chilli",
+      "capsicum",
+      "vinegar"
+    ],
+    "allergens": [
+      "wheat",
+      "soy",
+      "egg"
+    ],
+    "dietNotes": "Non-vegetarian",
+    "allergenNotes": "Egg, soy, wheat",
+    "info": [
+      "One of India's most-ordered non-vegetarian starters.",
+      "Deep-fried chicken is tossed in sauce, in dry or gravy style.",
+      "Air-frying reduces oil considerably."
+    ],
+    "steps": [
+      "Marinate chicken in egg, corn flour and soy.",
+      "Fry until crisp.",
+      "Stir-fry chilli, capsicum and onion.",
+      "Add sauce and chicken; toss."
+    ],
+    "servedWith": "Fried rice, noodles",
+    "files": {
+      "md": "food-docs/md/indo-chinese-05-chilli-chicken.md",
+      "docx": "food-docs/docx/indo-chinese-05-chilli-chicken.docx"
+    },
+    "priceInr": 270,
+    "imageUrl": "./assets/dishes/indo-chinese-05-chilli-chicken.jpg"
+  },
+  {
+    "id": "italian-01-margherita-pizza",
+    "name": "Margherita Pizza",
+    "description": "The classic pizza of tomato sauce, melted mozzarella and fresh basil.",
+    "cuisineId": "italian",
+    "cuisineName": "Italian",
+    "dishNumber": 1,
+    "origin": "Naples, Italy",
+    "type": "Main course",
+    "isVeg": true,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "spice": {
+      "level": 0,
+      "label": "None",
+      "note": "Fresh basil only"
+    },
+    "serving": {
+      "label": "Half of a 12-inch pizza",
+      "grams": 250
+    },
+    "nutrition": {
+      "calories": 560,
+      "protein": 24,
+      "carbs": 70,
+      "fat": 20,
+      "fiber": 4,
+      "sodium": 1100
+    },
+    "ingredients": [
+      "Pizza dough",
+      "tomato sauce",
+      "mozzarella",
+      "basil",
+      "olive oil"
+    ],
+    "allergens": [
+      "dairy",
+      "wheat"
+    ],
+    "dietNotes": "Vegetarian",
+    "allergenNotes": "Wheat, dairy",
+    "info": [
+      "Said to be named after Queen Margherita of Savoy in 1889; its colours echo the Italian flag.",
+      "The classic and usually the best-selling vegetarian pizza.",
+      "Cooked tomato provides lycopene."
+    ],
+    "steps": [
+      "Make dough and let it rise for 8+ hours.",
+      "Stretch into a thin disc.",
+      "Top with tomato sauce and mozzarella.",
+      "Bake very hot and add basil."
+    ],
+    "servedWith": "Garlic bread, cold drink",
+    "files": {
+      "md": "food-docs/md/italian-01-margherita-pizza.md",
+      "docx": "food-docs/docx/italian-01-margherita-pizza.docx"
+    },
+    "priceInr": 320,
+    "imageUrl": "./assets/dishes/italian-01-margherita-pizza.jpg"
+  },
+  {
+    "id": "italian-02-penne-arrabbiata",
+    "name": "Penne Arrabbiata",
+    "description": "Penne in a spicy garlic-tomato sauce with red chilli flakes.",
+    "cuisineId": "italian",
+    "cuisineName": "Italian",
+    "dishNumber": 2,
+    "origin": "Rome, Italy",
+    "type": "Pasta",
+    "isVeg": true,
+    "isVegan": true,
+    "isGlutenFree": false,
+    "spice": {
+      "level": 3,
+      "label": "Medium",
+      "note": "Red chilli flakes ('arrabbiata' means angry)"
+    },
+    "serving": {
+      "label": "1.5 cups",
+      "grams": 300
+    },
+    "nutrition": {
+      "calories": 420,
+      "protein": 12,
+      "carbs": 74,
+      "fat": 9,
+      "fiber": 5,
+      "sodium": 700
+    },
+    "ingredients": [
+      "Penne",
+      "tomato",
+      "garlic",
+      "red chilli flakes",
+      "olive oil",
+      "parsley"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "dietNotes": "Vegan",
+    "allergenNotes": "Wheat",
+    "info": [
+      "Lighter than cream-based pasta, and naturally vegan.",
+      "Cook pasta al dente for a lower glycaemic response.",
+      "Control the heat by adjusting the chilli flakes."
+    ],
+    "steps": [
+      "Boil penne until al dente.",
+      "Sauté garlic and chilli in olive oil.",
+      "Add tomatoes and simmer 15 minutes.",
+      "Toss pasta in sauce."
+    ],
+    "servedWith": "Garlic bread, salad",
+    "files": {
+      "md": "food-docs/md/italian-02-penne-arrabbiata.md",
+      "docx": "food-docs/docx/italian-02-penne-arrabbiata.docx"
+    },
+    "priceInr": 270,
+    "imageUrl": "./assets/dishes/italian-02-penne-arrabbiata.jpg"
+  },
+  {
+    "id": "italian-03-white-sauce-pasta",
+    "name": "White Sauce Pasta",
+    "description": "Penne and vegetables in a creamy, cheesy white sauce.",
+    "cuisineId": "italian",
+    "cuisineName": "Italian",
+    "dishNumber": 3,
+    "origin": "Italian-inspired, Indian restaurant style",
+    "type": "Pasta",
+    "isVeg": true,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "spice": {
+      "level": 0,
+      "label": "None",
+      "note": "Mild; chilli flakes are added at the table"
+    },
+    "serving": {
+      "label": "1.5 cups",
+      "grams": 300
+    },
+    "nutrition": {
+      "calories": 620,
+      "protein": 18,
+      "carbs": 70,
+      "fat": 28,
+      "fiber": 4,
+      "sodium": 800
+    },
+    "ingredients": [
+      "Penne",
+      "butter",
+      "flour",
+      "milk",
+      "cheese",
+      "sweet corn",
+      "broccoli",
+      "mixed herbs"
+    ],
+    "allergens": [
+      "dairy",
+      "wheat"
+    ],
+    "dietNotes": "Vegetarian",
+    "allergenNotes": "Wheat, dairy",
+    "info": [
+      "Indian restaurants make it with a béchamel-style sauce, differing from classic Alfredo (butter and Parmesan).",
+      "A top-selling pasta, especially popular with families.",
+      "Adding vegetables increases fibre."
+    ],
+    "steps": [
+      "Make a roux of butter and flour.",
+      "Whisk in milk to form a smooth sauce.",
+      "Add cheese and herbs.",
+      "Toss with penne and vegetables."
+    ],
+    "servedWith": "Garlic bread",
+    "files": {
+      "md": "food-docs/md/italian-03-white-sauce-pasta.md",
+      "docx": "food-docs/docx/italian-03-white-sauce-pasta.docx"
+    },
+    "priceInr": 290,
+    "imageUrl": "./assets/dishes/italian-03-white-sauce-pasta.jpg"
+  },
+  {
+    "id": "italian-04-cheesy-garlic-bread",
+    "name": "Cheesy Garlic Bread",
+    "description": "Toasted baguette slices topped with garlic butter and melted mozzarella.",
+    "cuisineId": "italian",
+    "cuisineName": "Italian",
+    "dishNumber": 4,
+    "origin": "Italian-American, Indian restaurant style",
+    "type": "Starter / side",
+    "isVeg": true,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "spice": {
+      "level": 0,
+      "label": "None",
+      "note": "Add chilli flakes if desired"
+    },
+    "serving": {
+      "label": "4 slices",
+      "grams": 120
+    },
+    "nutrition": {
+      "calories": 400,
+      "protein": 13,
+      "carbs": 42,
+      "fat": 20,
+      "fiber": 2,
+      "sodium": 700
+    },
+    "ingredients": [
+      "Baguette",
+      "butter",
+      "garlic",
+      "mozzarella",
+      "oregano"
+    ],
+    "allergens": [
+      "dairy",
+      "wheat"
+    ],
+    "dietNotes": "Vegetarian",
+    "allergenNotes": "Wheat, dairy",
+    "info": [
+      "One of the most common starters at multi-cuisine restaurants.",
+      "Best fresh from the oven, when the cheese is molten.",
+      "Share it; one portion contains substantial butter and cheese."
+    ],
+    "steps": [
+      "Mix butter, garlic and herbs.",
+      "Spread on halved baguette slices.",
+      "Top with mozzarella.",
+      "Bake until golden."
+    ],
+    "servedWith": "Pasta, soup",
+    "files": {
+      "md": "food-docs/md/italian-04-cheesy-garlic-bread.md",
+      "docx": "food-docs/docx/italian-04-cheesy-garlic-bread.docx"
+    },
+    "priceInr": 180,
+    "imageUrl": "./assets/dishes/italian-04-cheesy-garlic-bread.jpg"
+  },
+  {
+    "id": "italian-05-pepperoni-pizza",
+    "name": "Pepperoni Pizza",
+    "description": "A cheesy pizza topped with spiced, slightly smoky pepperoni slices.",
+    "cuisineId": "italian",
+    "cuisineName": "Italian",
+    "dishNumber": 5,
+    "origin": "Italian-American",
+    "type": "Main course",
+    "isVeg": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "spice": {
+      "level": 2,
+      "label": "Mild",
+      "note": "Spiced pepperoni; chilli flakes optional"
+    },
+    "serving": {
+      "label": "Half of a 12-inch pizza",
+      "grams": 260
+    },
+    "nutrition": {
+      "calories": 640,
+      "protein": 28,
+      "carbs": 66,
+      "fat": 30,
+      "fiber": 3,
+      "sodium": 1450
+    },
+    "ingredients": [
+      "Pizza dough",
+      "tomato sauce",
+      "mozzarella",
+      "pepperoni (often chicken in India)"
+    ],
+    "allergens": [
+      "dairy",
+      "wheat"
+    ],
+    "dietNotes": "Non-vegetarian",
+    "allergenNotes": "Wheat, dairy",
+    "info": [
+      "The most popular non-vegetarian pizza.",
+      "Many Indian restaurants use chicken pepperoni.",
+      "Processed meat makes it very high in sodium."
+    ],
+    "steps": [
+      "Stretch dough and spread tomato sauce.",
+      "Add mozzarella.",
+      "Top with pepperoni slices.",
+      "Bake until the crust is crisp."
+    ],
+    "servedWith": "Garlic bread, cold drink",
+    "files": {
+      "md": "food-docs/md/italian-05-pepperoni-pizza.md",
+      "docx": "food-docs/docx/italian-05-pepperoni-pizza.docx"
+    },
+    "priceInr": 390,
+    "imageUrl": "./assets/dishes/italian-05-pepperoni-pizza.jpg"
+  },
+  {
+    "id": "tandoor-mughlai-01-paneer-tikka",
+    "name": "Paneer Tikka",
+    "description": "Marinated paneer and vegetables, skewered and charred in a tandoor.",
+    "cuisineId": "tandoor-mughlai",
+    "cuisineName": "Tandoor & Mughlai",
+    "dishNumber": 1,
+    "origin": "Punjab / Mughlai tradition",
+    "type": "Starter",
+    "isVeg": true,
+    "isVegan": false,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 3,
+      "label": "Medium",
+      "note": "Red chilli and tikka masala"
+    },
+    "serving": {
+      "label": "6 pieces",
+      "grams": 180
+    },
+    "nutrition": {
+      "calories": 360,
+      "protein": 20,
+      "carbs": 10,
+      "fat": 26,
+      "fiber": 2,
+      "sodium": 650
+    },
+    "ingredients": [
+      "Paneer",
+      "hung curd",
+      "capsicum",
+      "onion",
+      "tikka masala",
+      "ajwain",
+      "kasuri methi"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "dietNotes": "Vegetarian; gluten-free",
+    "allergenNotes": "Dairy",
+    "info": [
+      "Perhaps India's most popular vegetarian starter.",
+      "High in protein and low in carbs; grilling uses little oil.",
+      "Hung curd keeps the marinade thick so it clings."
+    ],
+    "steps": [
+      "Mix hung curd with spices.",
+      "Marinate paneer and vegetables 2-4 hours.",
+      "Thread onto skewers.",
+      "Grill in a tandoor or oven until charred."
+    ],
+    "servedWith": "Mint chutney, onion rings",
+    "files": {
+      "md": "food-docs/md/tandoor-mughlai-01-paneer-tikka.md",
+      "docx": "food-docs/docx/tandoor-mughlai-01-paneer-tikka.docx"
+    },
+    "priceInr": 260,
+    "imageUrl": "./assets/dishes/tandoor-mughlai-01-paneer-tikka.png"
+  },
+  {
+    "id": "tandoor-mughlai-02-hara-bhara-kabab",
+    "name": "Hara Bhara Kabab",
+    "description": "Green patties of spinach, peas and potato, crisp outside and soft inside.",
+    "cuisineId": "tandoor-mughlai",
+    "cuisineName": "Tandoor & Mughlai",
+    "dishNumber": 2,
+    "origin": "North India",
+    "type": "Starter",
+    "isVeg": true,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "spice": {
+      "level": 2,
+      "label": "Mild",
+      "note": "Green chilli and ginger"
+    },
+    "serving": {
+      "label": "4 pieces",
+      "grams": 160
+    },
+    "nutrition": {
+      "calories": 240,
+      "protein": 9,
+      "carbs": 25,
+      "fat": 12,
+      "fiber": 6,
+      "sodium": 500
+    },
+    "ingredients": [
+      "Spinach",
+      "green peas",
+      "potato",
+      "chana dal",
+      "green chilli",
+      "ginger"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "dietNotes": "Vegetarian",
+    "allergenNotes": "May contain wheat or gluten from binders",
+    "info": [
+      "Rich in iron and fibre from spinach and peas.",
+      "A lighter vegetarian starter, especially when shallow-fried or air-fried.",
+      "Squeeze the spinach dry so the kababs hold their shape."
+    ],
+    "steps": [
+      "Blanch spinach and peas and mash with potato.",
+      "Add spices and chana dal.",
+      "Shape into patties.",
+      "Shallow-fry until crisp."
+    ],
+    "servedWith": "Mint chutney",
+    "files": {
+      "md": "food-docs/md/tandoor-mughlai-02-hara-bhara-kabab.md",
+      "docx": "food-docs/docx/tandoor-mughlai-02-hara-bhara-kabab.docx"
+    },
+    "priceInr": 190,
+    "imageUrl": "./assets/dishes/tandoor-mughlai-02-hara-bhara-kabab.jpg"
+  },
+  {
+    "id": "tandoor-mughlai-03-veg-biryani",
+    "name": "Veg Biryani",
+    "description": "Fragrant basmati rice layered with spiced vegetables and slow-cooked in a sealed pot.",
+    "cuisineId": "tandoor-mughlai",
+    "cuisineName": "Tandoor & Mughlai",
+    "dishNumber": 3,
+    "origin": "Mughlai tradition",
+    "type": "Rice main",
+    "isVeg": true,
+    "isVegan": false,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 3,
+      "label": "Medium",
+      "note": "Whole spices and green chilli"
+    },
+    "serving": {
+      "label": "1.5 cups",
+      "grams": 350
+    },
+    "nutrition": {
+      "calories": 520,
+      "protein": 12,
+      "carbs": 80,
+      "fat": 16,
+      "fiber": 5,
+      "sodium": 900
+    },
+    "ingredients": [
+      "Basmati rice",
+      "mixed vegetables",
+      "yogurt",
+      "fried onions",
+      "saffron",
+      "mint",
+      "ghee"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "dietNotes": "Vegetarian; gluten-free",
+    "allergenNotes": "Dairy",
+    "info": [
+      "The most-ordered vegetarian rice dish in many restaurants.",
+      "Cooked 'dum' style, sealed so the steam carries aroma through the rice.",
+      "Serve with raita to balance the spice."
+    ],
+    "steps": [
+      "Marinate vegetables in yogurt and spices.",
+      "Par-boil basmati rice.",
+      "Layer rice, vegetables, fried onions and saffron milk.",
+      "Seal and cook on low heat 25-30 minutes."
+    ],
+    "servedWith": "Cucumber raita",
+    "files": {
+      "md": "food-docs/md/tandoor-mughlai-03-veg-biryani.md",
+      "docx": "food-docs/docx/tandoor-mughlai-03-veg-biryani.docx"
+    },
+    "priceInr": 290,
+    "imageUrl": "./assets/dishes/tandoor-mughlai-03-veg-biryani.avif"
+  },
+  {
+    "id": "tandoor-mughlai-04-chicken-biryani",
+    "name": "Chicken Biryani (Hyderabadi)",
+    "description": "Aromatic basmati rice layered with marinated chicken and saffron, cooked dum-style.",
+    "cuisineId": "tandoor-mughlai",
+    "cuisineName": "Tandoor & Mughlai",
+    "dishNumber": 4,
+    "origin": "Hyderabad, Telangana",
+    "type": "Rice main",
+    "isVeg": false,
+    "isVegan": false,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 4,
+      "label": "Hot",
+      "note": "Green chilli, red chilli and whole spices"
+    },
+    "serving": {
+      "label": "1.5 cups",
+      "grams": 350
+    },
+    "nutrition": {
+      "calories": 620,
+      "protein": 32,
+      "carbs": 72,
+      "fat": 21,
+      "fiber": 3,
+      "sodium": 1000
+    },
+    "ingredients": [
+      "Basmati rice",
+      "chicken",
+      "yogurt",
+      "fried onions",
+      "saffron",
+      "mint",
+      "ghee",
+      "whole spices"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "dietNotes": "Non-vegetarian; gluten-free",
+    "allergenNotes": "Dairy",
+    "info": [
+      "Widely reported as India's most-ordered dish on food delivery apps.",
+      "The kachchi method cooks raw marinated chicken together with the rice.",
+      "Dough-sealed dum cooking traps steam and flavour."
+    ],
+    "steps": [
+      "Marinate chicken in yogurt and spices overnight.",
+      "Par-boil basmati rice to about 70%.",
+      "Layer chicken, rice, onions, saffron milk and herbs.",
+      "Seal and cook on low heat 35-45 minutes."
+    ],
+    "servedWith": "Raita, mirchi ka salan",
+    "files": {
+      "md": "food-docs/md/tandoor-mughlai-04-chicken-biryani.md",
+      "docx": "food-docs/docx/tandoor-mughlai-04-chicken-biryani.docx"
+    },
+    "priceInr": 360,
+    "imageUrl": "./assets/dishes/tandoor-mughlai-04-chicken-biryani.jpg"
+  },
+  {
+    "id": "tandoor-mughlai-05-chicken-tikka",
+    "name": "Chicken Tikka",
+    "description": "Yogurt-marinated chicken pieces grilled until smoky and juicy.",
+    "cuisineId": "tandoor-mughlai",
+    "cuisineName": "Tandoor & Mughlai",
+    "dishNumber": 5,
+    "origin": "Punjab / Mughlai tradition",
+    "type": "Starter",
+    "isVeg": false,
+    "isVegan": false,
+    "isGlutenFree": true,
+    "spice": {
+      "level": 3,
+      "label": "Medium",
+      "note": "Kashmiri chilli and garam masala"
+    },
+    "serving": {
+      "label": "6 pieces",
+      "grams": 180
+    },
+    "nutrition": {
+      "calories": 330,
+      "protein": 38,
+      "carbs": 6,
+      "fat": 17,
+      "fiber": 1,
+      "sodium": 700
+    },
+    "ingredients": [
+      "Boneless chicken",
+      "yogurt",
+      "Kashmiri chilli",
+      "ginger-garlic",
+      "garam masala",
+      "lemon"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "dietNotes": "Non-vegetarian; gluten-free",
+    "allergenNotes": "Dairy",
+    "info": [
+      "High in protein and low in carbohydrate.",
+      "Marinate 4-6 hours for tender, flavourful meat.",
+      "Cook until the internal temperature reaches 74 °C."
+    ],
+    "steps": [
+      "Marinate chicken in spiced yogurt 4-6 hours.",
+      "Thread onto skewers.",
+      "Grill in a tandoor or hot oven until charred.",
+      "Rest and squeeze lemon over."
+    ],
+    "servedWith": "Mint chutney, onion rings",
+    "files": {
+      "md": "food-docs/md/tandoor-mughlai-05-chicken-tikka.md",
+      "docx": "food-docs/docx/tandoor-mughlai-05-chicken-tikka.docx"
+    },
+    "priceInr": 280,
+    "imageUrl": "./assets/dishes/tandoor-mughlai-05-chicken-tikka.jpg"
+  }
+]
