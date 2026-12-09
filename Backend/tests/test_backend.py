@@ -137,6 +137,10 @@ def test_chat_stream_unauthenticated_and_sse_events():
         async def async_stream_query(self, user_id: str, session_id: str, message: str, run_config: dict | None = None):
             assert run_config == {"streaming_mode": "sse"}
             yield {
+                "author": "restaurant_supervisor",
+                "content": {"parts": [{"functionCall": {"name": "transfer_to_agent", "args": {"agent_name": "sales_agent"}}}]},
+            }
+            yield {
                 "author": "sales_agent",
                 "content": {"parts": [{"functionCall": {"name": "search_dishes"}}]},
             }
@@ -156,6 +160,7 @@ def test_chat_stream_unauthenticated_and_sse_events():
                     ]
                 },
             }
+            yield {"author": "sales_agent", "partial": True, "content": {"parts": [{"thought": True, "text": "internal thought"}]}}
             yield {"author": "sales_agent", "partial": True, "content": {"parts": [{"text": "Try Paneer "}]}}
             yield {"author": "sales_agent", "partial": True, "content": {"parts": [{"text": "Butter Masala!"}]}}
             yield {
@@ -175,6 +180,11 @@ def test_chat_stream_unauthenticated_and_sse_events():
         assert "event: session\n" in body
         assert '"sessionId": "sess-stream-1"' in body
         assert "event: status\n" in body
+        assert '"stage": "thinking"' in body
+        assert '"stage": "routing_sales"' in body
+        assert '"stage": "checking_menu"' in body
+        assert '"stage": "writing"' in body
+        assert "internal thought" not in body
         assert "event: state\n" in body
         assert "event: delta\n" in body
         assert "event: done\n" in body

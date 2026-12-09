@@ -483,8 +483,92 @@ function scrollChatToBottom(force = false) {
   }
 }
 
+function formatElapsed(ms) {
+  const sec = Math.max(0, Number(ms) || 0) / 1000;
+  return `${sec.toFixed(1)}s`;
+}
+
+function updateTraceElement(details, msg) {
+  const steps = Array.isArray(msg.steps) ? msg.steps : [];
+  const isLive = Boolean(msg.pending || msg.streaming);
+  const hasError = steps.some(s => s.status === "error");
+  const activeStep = [...steps].reverse().find(s => s.status === "active");
+
+  details.className = "agent-trace" + (isLive ? " live" : "") + (hasError ? " error" : "");
+  const wantOpen = Boolean(msg.traceOpen);
+  if (details.open !== wantOpen) {
+    details.open = wantOpen;
+  }
+
+  let titleText = "Agent activity";
+  if (isLive && activeStep?.label) {
+    titleText = activeStep.label;
+  } else if (hasError) {
+    titleText = "Interrupted · view steps";
+  } else {
+    const count = steps.length;
+    const noun = count === 1 ? "step" : "steps";
+    titleText = `Agent activity · ${count} ${noun}`;
+  }
+
+  const timeText = isLive
+    ? formatElapsed(Date.now() - (msg.startedAt || Date.now()))
+    : msg.elapsedMs != null
+      ? formatElapsed(msg.elapsedMs)
+      : "";
+
+  const sparkMarkup = isLive
+    ? `<span class="thinking-dot" aria-hidden="true"></span>`
+    : `<span class="trace-spark" aria-hidden="true">${hasError ? "!" : "✦"}</span>`;
+
+  const stepsMarkup = steps
+    .map(step => {
+      const st = step.status || "done";
+      const icon = st === "done" ? "✓" : st === "error" ? "!" : "";
+      const dur = step.durationMs != null ? `<span class="trace-step-dur">${escapeHTML(formatElapsed(step.durationMs))}</span>` : "";
+      return `
+        <li class="trace-step ${escapeHTML(st)}">
+          <span class="trace-node" aria-hidden="true">${icon}</span>
+          <span class="trace-step-label">${escapeHTML(step.label)}</span>
+          ${dur}
+        </li>
+      `;
+    })
+    .join("");
+
+  details.innerHTML = `
+    <summary class="trace-summary">
+      ${sparkMarkup}
+      <span class="trace-title">${escapeHTML(titleText)}</span>
+      <span class="trace-meta">
+        <span class="trace-time">${escapeHTML(timeText)}</span>
+        <svg class="trace-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6"></path>
+        </svg>
+      </span>
+    </summary>
+    <ul class="trace-list">${stepsMarkup}</ul>
+  `;
+}
+
+function createTraceElement(msg) {
+  const details = document.createElement("details");
+  details.addEventListener("toggle", () => {
+    msg.traceOpen = details.open;
+  });
+  updateTraceElement(details, msg);
+  return details;
+}
+
 function renderBotBubbleContent(row, bubble, msg) {
+  const hasSteps = Array.isArray(msg.steps) && msg.steps.length > 0;
   row.classList.toggle("pending", Boolean(msg.pending));
+  if (hasSteps && !msg.text) {
+    bubble.hidden = true;
+    bubble.innerHTML = "";
+    return;
+  }
+  bubble.hidden = false;
   if (msg.pending) {
     bubble.innerHTML = `<span class="thinking-dot" aria-hidden="true"></span><span>${escapeHTML(msg.text)}</span>`;
   } else {
@@ -517,6 +601,10 @@ function renderChat(forceScroll = false) {
     } else {
       const col = document.createElement("div");
       col.className = "msg-col";
+
+      if (msg.steps?.length) {
+        col.append(createTraceElement(msg));
+      }
 
       const bubble = document.createElement("div");
       bubble.className = "bubble";
@@ -594,14 +682,19 @@ async function sendChat(rawText) {
   }
 
   state.messages.push({ id: "u-" + Date.now(), sender: "user", text });
+  const startedAt = Date.now();
   const pendingMsg = {
-    id: "p-" + Date.now(),
+    id: "p-" + startedAt,
     sender: "bot",
-    text: "Checking the menu…",
+    text: "",
     pending: true,
     streaming: false,
     showOrderSlip: false,
-    dishIds: []
+    dishIds: [],
+    startedAt,
+    elapsedMs: null,
+    traceOpen: true,
+    steps: [{ stage: "thinking", label: "Thinking…", status: "active", startedAt, durationMs: null }]
   };
   state.messages.push(pendingMsg);
   renderChat(true);
@@ -614,6 +707,53 @@ async function sendChat(rawText) {
   let rafId = null;
   let orderChanged = false;
   let finishResolve = null;
+
+  const paintActiveTrace = () => {
+    const row = $("chatStream").querySelector(`[data-msg-id="${CSS.escape(String(pendingMsg.id))}"]`);
+    if (row) {
+      const traceEl = row.querySelector(".agent-trace");
+      if (traceEl) {
+        updateTraceElement(traceEl, pendingMsg);
+        scrollChatToBottom();
+        return;
+      }
+    }
+    renderChat();
+  };
+
+  const pushAgentStep = (stage, label) => {
+    const now = Date.now();
+    const last = pendingMsg.steps[pendingMsg.steps.length - 1];
+    if (last && last.stage === stage && last.label === label) return;
+    for (const s of pendingMsg.steps) {
+      if (s.status === "active") {
+        s.status = "done";
+        s.durationMs = Math.max(0, now - (s.startedAt || now));
+      }
+    }
+    pendingMsg.steps.push({ stage, label, status: "active", startedAt: now, durationMs: null });
+    paintActiveTrace();
+  };
+
+  const finishAgentSteps = (isError = false) => {
+    const now = Date.now();
+    pendingMsg.elapsedMs = Math.max(0, now - pendingMsg.startedAt);
+    for (const s of pendingMsg.steps) {
+      if (s.status === "active") {
+        s.status = isError ? "error" : "done";
+        s.durationMs = Math.max(0, now - (s.startedAt || now));
+      }
+    }
+    pendingMsg.traceOpen = Boolean(isError);
+  };
+
+  const traceTimer = setInterval(() => {
+    const row = $("chatStream").querySelector(`[data-msg-id="${CSS.escape(String(pendingMsg.id))}"]`);
+    const timeEl = row?.querySelector(".agent-trace .trace-time");
+    if (timeEl && (pendingMsg.pending || pendingMsg.streaming)) {
+      timeEl.textContent = formatElapsed(Date.now() - pendingMsg.startedAt);
+    }
+  }, 150);
 
   const paintActiveBubble = () => {
     const row = $("chatStream").querySelector(`[data-msg-id="${CSS.escape(String(pendingMsg.id))}"]`);
@@ -694,11 +834,9 @@ async function sendChat(rawText) {
             sessionStorage.setItem(SESSION_KEY, sessionId);
           }
         },
-        onStatus: ({ label }) => {
-          if (!targetText && label) {
-            pendingMsg.text = label;
-            pendingMsg.pending = true;
-            paintActiveBubble();
+        onStatus: ({ stage, label }) => {
+          if (label) {
+            pushAgentStep(stage || "working", label);
           }
         },
         onState: payload => {
@@ -723,6 +861,9 @@ async function sendChat(rawText) {
         },
         onDelta: ({ text: chunk }) => {
           if (!chunk) return;
+          if (!targetText && !pendingMsg.steps.some(s => s.stage === "writing")) {
+            pushAgentStep("writing", "Writing response…");
+          }
           targetText += chunk;
           pendingMsg.pending = false;
           pendingMsg.streaming = true;
@@ -758,6 +899,7 @@ async function sendChat(rawText) {
       rafId = null;
     }
 
+    finishAgentSteps(false);
     pendingMsg.pending = false;
     pendingMsg.streaming = false;
     pendingMsg.text = finalText;
@@ -771,10 +913,12 @@ async function sendChat(rawText) {
     }
   } catch (err) {
     if (rafId) cancelAnimationFrame(rafId);
+    finishAgentSteps(true);
     pendingMsg.pending = false;
     pendingMsg.streaming = false;
     pendingMsg.text = "⚠ " + err.message;
   } finally {
+    clearInterval(traceTimer);
     if (rafId) cancelAnimationFrame(rafId);
     state.busyChat = false;
     $("chatSendBtn").disabled = false;

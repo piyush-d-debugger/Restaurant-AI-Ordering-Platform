@@ -117,18 +117,33 @@ def _sse(event_name: str, data: dict[str, Any]) -> str:
     return f"event: {event_name}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
-def _status_for_tool(name: str | None) -> str:
+def _status_for_tool(name: str | None, args: dict[str, Any] | None = None) -> tuple[str, str]:
     if not name:
-        return "Thinking…"
-    if name in ("search_dishes", "list_cuisines", "get_dish", "compare_dishes", "get_dish_guide"):
-        return "Checking the menu…"
-    if name in ("add_to_order", "remove_from_order", "view_order", "clear_order"):
-        return "Updating your order…"
-    if name in ("propose_checkout_review", "get_payment_guidance"):
-        return "Preparing checkout review…"
+        return "thinking", "Thinking…"
     if name == "transfer_to_agent":
-        return "Connecting to our specialist…"
-    return "Working on your request…"
+        target = str((args or {}).get("agent_name") or "").lower()
+        if "sales" in target:
+            return "routing_sales", "Connecting to menu & order host…"
+        if "payment" in target:
+            return "routing_payment", "Connecting to checkout assistant…"
+        return "transfer_to_agent", "Connecting to specialist…"
+    if name in ("search_dishes", "list_cuisines"):
+        return "checking_menu", "Checking the menu…"
+    if name in ("get_dish", "get_dish_guide"):
+        return "checking_dish", "Checking dish details & allergens…"
+    if name == "compare_dishes":
+        return "comparing_dishes", "Comparing dishes…"
+    if name == "add_to_order":
+        return "updating_order", "Adding dish to your order…"
+    if name == "remove_from_order":
+        return "updating_order", "Updating your order…"
+    if name == "view_order":
+        return "checking_order", "Reviewing your current order…"
+    if name == "clear_order":
+        return "updating_order", "Clearing your order…"
+    if name in ("propose_checkout_review", "get_payment_guidance"):
+        return "preparing_checkout", "Preparing checkout review…"
+    return name, "Working on your request…"
 
 
 async def _ensure_session(agent: Any, uid: str, session_id: str | None) -> str:
@@ -146,15 +161,16 @@ def _apply_tool_outputs(
     dish_ids: list[str],
     actions: list[dict[str, Any]],
     latest_order: dict[str, Any] | None,
-) -> tuple[dict[str, Any] | None, bool, str | None]:
+) -> tuple[dict[str, Any] | None, bool, list[tuple[str, dict[str, Any] | None]]]:
     state_changed = False
-    tool_call_name: str | None = None
+    tool_calls: list[tuple[str, dict[str, Any] | None]] = []
     for part in parts:
         if not isinstance(part, dict):
             continue
         call = part.get("functionCall") or part.get("function_call")
         if isinstance(call, dict) and call.get("name"):
-            tool_call_name = str(call["name"])
+            raw_args = call.get("args")
+            tool_calls.append((str(call["name"]), raw_args if isinstance(raw_args, dict) else None))
         _, body = _extract_tool_payload(part)
         if not body:
             continue
@@ -170,14 +186,14 @@ def _apply_tool_outputs(
         if isinstance(action, dict) and action.get("type") in ALLOWED_ACTIONS:
             actions.append(action)
             state_changed = True
-    return latest_order, state_changed, tool_call_name
+    return latest_order, state_changed, tool_calls
 
 
 def _visible_text_from_parts(parts: list[Any]) -> str:
     return "\n".join(
         p.get("text", "")
         for p in parts
-        if isinstance(p, dict) and isinstance(p.get("text"), str) and p.get("text").strip()
+        if isinstance(p, dict) and not p.get("thought") and isinstance(p.get("text"), str) and p.get("text").strip()
     )
 
 
@@ -230,11 +246,13 @@ async def chat_stream(payload: ChatRequest, user=Depends(verify_firebase_user)):
             agent = get_agent()
             session_id = await _ensure_session(agent, uid, payload.sessionId)
             yield _sse("session", {"sessionId": session_id})
+            yield _sse("status", {"stage": "thinking", "label": "Thinking…"})
 
             text_parts: list[str] = []
             last_agent_text = ""
             partial_buffer = ""
-            last_status_tool: str | None = None
+            last_status_key: str | None = "thinking:Thinking…"
+            writing_status_sent = False
             dish_ids: list[str] = []
             actions: list[dict[str, Any]] = []
             latest_order: dict[str, Any] | None = None
@@ -262,12 +280,17 @@ async def chat_stream(payload: ChatRequest, user=Depends(verify_firebase_user)):
                     continue
 
                 parts = content.get("parts") or []
-                latest_order, state_changed, tool_call_name = _apply_tool_outputs(
+                latest_order, state_changed, tool_calls = _apply_tool_outputs(
                     parts, dish_ids, actions, latest_order
                 )
-                if tool_call_name and tool_call_name != last_status_tool:
-                    last_status_tool = tool_call_name
-                    yield _sse("status", {"stage": tool_call_name, "label": _status_for_tool(tool_call_name)})
+                for call_name, call_args in tool_calls:
+                    stage, label = _status_for_tool(call_name, call_args)
+                    status_key = f"{stage}:{label}"
+                    if status_key != last_status_key:
+                        last_status_key = status_key
+                        writing_status_sent = False
+                        yield _sse("status", {"stage": stage, "label": label})
+
                 if state_changed:
                     yield _sse("state", {
                         "dish_ids": list(dish_ids),
@@ -281,19 +304,36 @@ async def chat_stream(payload: ChatRequest, user=Depends(verify_firebase_user)):
                 if any(isinstance(p, dict) and ("function_call" in p or "functionCall" in p) for p in parts):
                     continue
 
+                if any(
+                    isinstance(p, dict) and p.get("thought") and isinstance(p.get("text"), str) and p.get("text").strip()
+                    for p in parts
+                ):
+                    thought_key = "thinking:Reasoning through options…"
+                    if last_status_key != thought_key:
+                        last_status_key = thought_key
+                        yield _sse("status", {"stage": "thinking", "label": "Reasoning through options…"})
+
                 chunk_text = "".join(
                     p.get("text", "")
                     for p in parts
-                    if isinstance(p, dict) and isinstance(p.get("text"), str)
+                    if isinstance(p, dict) and not p.get("thought") and isinstance(p.get("text"), str)
                 )
                 if event.get("partial"):
                     if chunk_text:
+                        if not writing_status_sent:
+                            writing_status_sent = True
+                            last_status_key = "writing:Writing response…"
+                            yield _sse("status", {"stage": "writing", "label": "Writing response…"})
                         partial_buffer += chunk_text
                         yield _sse("delta", {"text": chunk_text})
                     continue
 
                 visible = _visible_text_from_parts(parts)
                 if visible:
+                    if not writing_status_sent:
+                        writing_status_sent = True
+                        last_status_key = "writing:Writing response…"
+                        yield _sse("status", {"stage": "writing", "label": "Writing response…"})
                     if partial_buffer:
                         # Avoid re-emitting text already streamed via partial chunks
                         if visible.startswith(partial_buffer) and len(visible) > len(partial_buffer):

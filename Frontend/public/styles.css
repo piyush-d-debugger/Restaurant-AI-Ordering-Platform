@@ -319,6 +319,168 @@ button, input { font: inherit; color: inherit; }
   animation: caretBlink 0.75s ease-in-out infinite;
 }
 
+/* Antigravity-style Collapsible Agent Event Trail */
+.agent-trace {
+  min-width: 245px;
+  max-width: 100%;
+  border-radius: 0.85rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  font-size: 0.78rem;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.agent-trace.live {
+  border-color: var(--border-accent);
+  box-shadow: 0 2px 14px var(--accent-soft);
+}
+.agent-trace.error {
+  border-color: rgba(248, 113, 113, 0.45);
+}
+.trace-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.44rem 0.74rem;
+  cursor: pointer;
+  user-select: none;
+  color: var(--text-secondary);
+  font-weight: 500;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.trace-summary::-webkit-details-marker { display: none; }
+.trace-summary:hover {
+  background-color: var(--bg-surface-2);
+  color: var(--text-primary);
+}
+.trace-spark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  font-size: 0.72rem;
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+.agent-trace.error .trace-spark { color: #f87171; }
+.trace-title {
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.agent-trace:not(.live) .trace-title {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.trace-meta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+.trace-time {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+.trace-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  transition: transform 0.18s ease;
+}
+.agent-trace[open] .trace-chevron {
+  transform: rotate(180deg);
+}
+.trace-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.38rem 0.74rem 0.56rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+}
+.trace-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.52rem;
+  padding: 0.1rem 0;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+.trace-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 1.05rem;
+  bottom: -0.36rem;
+  width: 1px;
+  background-color: var(--border-subtle);
+}
+.trace-node {
+  position: relative;
+  z-index: 1;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+.trace-step.active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.trace-step.active .trace-node {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+.trace-step.active .trace-node::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--accent-text);
+  animation: pulseGlow 1.1s ease-in-out infinite;
+}
+.trace-step.done {
+  color: var(--text-secondary);
+}
+.trace-step.done .trace-node {
+  border-color: var(--border-accent);
+  color: var(--slip-added);
+}
+.trace-step.error {
+  color: #f87171;
+}
+.trace-step.error .trace-node {
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #f87171;
+}
+.trace-step-label {
+  min-width: 0;
+  flex: 1;
+}
+.trace-step-dur {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
 /* Markdown Styling inside Bot Bubbles */
 .md-body > :first-child { margin-top: 0; }
 .md-body > :last-child { margin-bottom: 0; }
