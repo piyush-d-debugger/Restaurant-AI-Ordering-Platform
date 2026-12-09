@@ -26,6 +26,7 @@ import {
 
 import { CLOUD_RUN_URL, CUISINES_COLLECTION, DISHES_COLLECTION } from "./config.js";
 import { auth, db, isConfigured } from "./firebase.js";
+import { renderSafeMarkdown } from "./markdown.js";
 import { parseShippingMessage } from "./shipping-parser.js";
 
 const $ = id => document.getElementById(id);
@@ -473,7 +474,25 @@ function createRecGridElement(dishIds) {
   return grid;
 }
 
-function renderChat() {
+function scrollChatToBottom(force = false) {
+  const stream = $("chatStream");
+  if (!stream) return;
+  const nearBottom = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 140;
+  if (force || nearBottom) {
+    stream.scrollTop = stream.scrollHeight;
+  }
+}
+
+function renderBotBubbleContent(row, bubble, msg) {
+  row.classList.toggle("pending", Boolean(msg.pending));
+  if (msg.pending) {
+    bubble.innerHTML = `<span class="thinking-dot" aria-hidden="true"></span><span>${escapeHTML(msg.text)}</span>`;
+  } else {
+    bubble.innerHTML = renderSafeMarkdown(msg.text, Boolean(msg.streaming));
+  }
+}
+
+function renderChat(forceScroll = false) {
   const stream = $("chatStream");
   stream.innerHTML = "";
 
@@ -501,7 +520,7 @@ function renderChat() {
 
       const bubble = document.createElement("div");
       bubble.className = "bubble";
-      bubble.textContent = msg.text;
+      renderBotBubbleContent(row, bubble, msg);
       col.append(bubble);
 
       if (msg.dishIds?.length) {
@@ -519,7 +538,7 @@ function renderChat() {
     stream.append(row);
   });
 
-  stream.scrollTop = stream.scrollHeight;
+  scrollChatToBottom(forceScroll);
 }
 
 // ======================================================
@@ -575,28 +594,94 @@ async function sendChat(rawText) {
   }
 
   state.messages.push({ id: "u-" + Date.now(), sender: "user", text });
-  const pendingMsg = { id: "p-" + Date.now(), sender: "bot", text: "Checking the menu…", pending: true, showOrderSlip: false, dishIds: [] };
+  const pendingMsg = {
+    id: "p-" + Date.now(),
+    sender: "bot",
+    text: "Checking the menu…",
+    pending: true,
+    streaming: false,
+    showOrderSlip: false,
+    dishIds: []
+  };
   state.messages.push(pendingMsg);
-  renderChat();
+  renderChat(true);
 
   state.busyChat = true;
   $("chatSendBtn").disabled = true;
 
-  let streamedText = "";
+  let targetText = "";
+  let shownLen = 0;
+  let rafId = null;
   let orderChanged = false;
+  let finishResolve = null;
 
-  const updatePendingBubble = (nextText, stillPending) => {
-    pendingMsg.text = nextText;
-    pendingMsg.pending = stillPending;
+  const paintActiveBubble = () => {
     const row = $("chatStream").querySelector(`[data-msg-id="${CSS.escape(String(pendingMsg.id))}"]`);
     if (row) {
-      row.classList.toggle("pending", stillPending);
       const bubble = row.querySelector(".bubble");
-      if (bubble) bubble.textContent = nextText;
-      $("chatStream").scrollTop = $("chatStream").scrollHeight;
+      if (bubble) renderBotBubbleContent(row, bubble, pendingMsg);
+      scrollChatToBottom();
     } else {
       renderChat();
     }
+  };
+
+  const syncRowExtras = () => {
+    const row = $("chatStream").querySelector(`[data-msg-id="${CSS.escape(String(pendingMsg.id))}"]`);
+    if (!row) {
+      renderChat();
+      return;
+    }
+    const col = row.querySelector(".msg-col");
+    if (!col) return;
+    col.querySelector(".chat-recs")?.remove();
+    col.querySelector(".order-slip")?.remove();
+    if (pendingMsg.dishIds?.length) {
+      const recs = createRecGridElement(pendingMsg.dishIds);
+      if (recs) col.append(recs);
+    }
+    if (pendingMsg.showOrderSlip) {
+      col.append(createOrderSlipElement());
+    }
+    scrollChatToBottom();
+  };
+
+  const stepReveal = () => {
+    rafId = null;
+    if (shownLen < targetText.length) {
+      const remaining = targetText.length - shownLen;
+      const step = Math.max(2, Math.ceil(remaining * 0.24));
+      shownLen = Math.min(targetText.length, shownLen + step);
+      pendingMsg.text = targetText.slice(0, shownLen);
+      pendingMsg.pending = false;
+      paintActiveBubble();
+    }
+    if (shownLen < targetText.length) {
+      rafId = requestAnimationFrame(stepReveal);
+    } else if (finishResolve) {
+      const done = finishResolve;
+      finishResolve = null;
+      done();
+    }
+  };
+
+  const ensureRevealing = () => {
+    if (!rafId) rafId = requestAnimationFrame(stepReveal);
+  };
+
+  const waitRevealFlush = () => {
+    if (shownLen >= targetText.length) return Promise.resolve();
+    return new Promise(resolve => {
+      finishResolve = resolve;
+      ensureRevealing();
+      setTimeout(() => {
+        if (finishResolve) {
+          const done = finishResolve;
+          finishResolve = null;
+          done();
+        }
+      }, 360);
+    });
   };
 
   try {
@@ -610,32 +695,38 @@ async function sendChat(rawText) {
           }
         },
         onStatus: ({ label }) => {
-          if (!streamedText && label) updatePendingBubble(label, true);
+          if (!targetText && label) {
+            pendingMsg.text = label;
+            pendingMsg.pending = true;
+            paintActiveBubble();
+          }
         },
         onState: payload => {
-          let rerender = false;
+          let changed = false;
           if (Array.isArray(payload.dish_ids) && payload.dish_ids.length) {
             pendingMsg.dishIds = payload.dish_ids;
-            rerender = true;
+            changed = true;
           }
           if (payload.ui_action?.type === "CHECKOUT_REVIEW" && Array.isArray(payload.ui_action.items)) {
             diffAndApplyTray(payload.ui_action.items);
             orderChanged = true;
-            rerender = true;
+            changed = true;
           } else if (payload.order && Array.isArray(payload.order.items)) {
             diffAndApplyTray(payload.order.items);
             orderChanged = true;
-            rerender = true;
+            changed = true;
           }
-          if (rerender) {
+          if (changed) {
             pendingMsg.showOrderSlip = orderChanged || (state.tray.length > 0 && payload.ui_action?.type === "CHECKOUT_REVIEW");
-            renderChat();
+            syncRowExtras();
           }
         },
         onDelta: ({ text: chunk }) => {
           if (!chunk) return;
-          streamedText += chunk;
-          updatePendingBubble(streamedText, false);
+          targetText += chunk;
+          pendingMsg.pending = false;
+          pendingMsg.streaming = true;
+          ensureRevealing();
         }
       }
     );
@@ -653,8 +744,23 @@ async function sendChat(rawText) {
       orderChanged = true;
     }
 
+    const finalText = result.reply || result.message || targetText || "How else can I help?";
+    if (finalText.length > targetText.length && finalText.startsWith(targetText)) {
+      targetText = finalText;
+      pendingMsg.pending = false;
+      pendingMsg.streaming = true;
+    }
+    if (targetText) {
+      await waitRevealFlush();
+    }
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
     pendingMsg.pending = false;
-    pendingMsg.text = result.reply || result.message || streamedText || "How else can I help?";
+    pendingMsg.streaming = false;
+    pendingMsg.text = finalText;
     if (Array.isArray(result.dish_ids)) {
       pendingMsg.dishIds = result.dish_ids;
     }
@@ -664,12 +770,15 @@ async function sendChat(rawText) {
       toast("Order ready for checkout review!");
     }
   } catch (err) {
+    if (rafId) cancelAnimationFrame(rafId);
     pendingMsg.pending = false;
+    pendingMsg.streaming = false;
     pendingMsg.text = "⚠ " + err.message;
   } finally {
+    if (rafId) cancelAnimationFrame(rafId);
     state.busyChat = false;
     $("chatSendBtn").disabled = false;
-    renderChat();
+    renderChat(true);
   }
 }
 

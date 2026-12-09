@@ -264,15 +264,15 @@ button, input { font: inherit; color: inherit; }
 .msg-col { max-width: 90%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
 
 .bubble {
-  padding: 0.65rem 0.95rem;
+  padding: 0.68rem 0.95rem;
   border-radius: 1rem;
   font-size: 0.9rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
+  line-height: 1.58;
   word-break: break-word;
 }
 .msg-row.user .bubble {
   max-width: 82%;
+  white-space: pre-wrap;
   border-bottom-right-radius: 0.25rem;
   background-color: var(--user-bubble-bg);
   color: var(--user-bubble-text);
@@ -283,7 +283,86 @@ button, input { font: inherit; color: inherit; }
   color: var(--bot-bubble-text);
   border: 1px solid var(--bot-bubble-border);
 }
-.msg-row.pending .bubble { opacity: 0.72; font-style: italic; }
+.msg-row.pending .bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+}
+
+/* Thinking pulse & Streaming caret */
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+.thinking-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--accent-text);
+  animation: pulseGlow 1.1s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes caretBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+.streaming-caret {
+  display: inline-block;
+  width: 6px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.18em;
+  border-radius: 2px;
+  background-color: var(--accent-text);
+  animation: caretBlink 0.75s ease-in-out infinite;
+}
+
+/* Markdown Styling inside Bot Bubbles */
+.md-body > :first-child { margin-top: 0; }
+.md-body > :last-child { margin-bottom: 0; }
+.md-body .md-h {
+  margin: 0.75rem 0 0.35rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.md-body h4.md-h { font-size: 0.92rem; }
+.md-body .md-p { margin: 0.42rem 0; }
+.md-body .md-ul, .md-body .md-ol {
+  margin: 0.35rem 0 0.5rem;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+.md-body .md-ul { list-style-type: disc; }
+.md-body .md-ul .md-ul {
+  list-style-type: circle;
+  margin: 0.2rem 0 0.15rem;
+  padding-left: 1.1rem;
+  gap: 0.18rem;
+  color: var(--text-secondary);
+}
+.md-body .md-li::marker { color: var(--accent-text); }
+.md-body strong { font-weight: 700; color: var(--text-primary); }
+.md-body em { font-style: italic; color: var(--text-secondary); }
+.md-body .md-hr {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 0.65rem 0;
+}
+.md-body .md-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82em;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
 
 /* Inline Order Slip inside Chat */
 .order-slip {
