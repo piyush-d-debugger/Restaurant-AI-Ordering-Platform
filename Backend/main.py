@@ -11,6 +11,7 @@ import json
 import logging
 import os
 import re
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import lru_cache
@@ -21,6 +22,7 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from opentelemetry.trace import Status, StatusCode
 from pydantic import BaseModel, Field
 
 load_dotenv()
@@ -28,9 +30,11 @@ load_dotenv()
 from auth_utils import PROJECT_ID, get_firestore, verify_firebase_user  # noqa: E402
 from orders_router import router as orders_router  # noqa: E402
 from payments_router import router as payments_router  # noqa: E402
+from telemetry import configure_telemetry, get_tracer, shutdown_telemetry  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("restaurant-backend")
+tracer = get_tracer("restaurant-backend")
 
 AGENT_REGION = os.getenv("AGENT_RUNTIME_LOCATION", "us-central1")
 AGENT_RESOURCE_NAME = os.getenv("AGENT_RESOURCE_NAME") or os.getenv("AGENT_RUNTIME_RESOURCE", "")
@@ -54,6 +58,7 @@ async def _lifespan(_app: FastAPI):
 
     asyncio.create_task(_warm_clients())
     yield
+    shutdown_telemetry()
 
 
 app = FastAPI(
@@ -73,6 +78,7 @@ app.add_middleware(
 
 app.include_router(payments_router)
 app.include_router(orders_router)
+configure_telemetry(app, project_id=PROJECT_ID)
 
 
 class ChatRequest(BaseModel):
@@ -147,13 +153,18 @@ def _status_for_tool(name: str | None, args: dict[str, Any] | None = None) -> tu
 
 
 async def _ensure_session(agent: Any, uid: str, session_id: str | None) -> str:
-    if session_id:
-        return session_id
-    created = await agent.async_create_session(user_id=uid)
-    resolved = created.get("id") or created.get("session_id") if isinstance(created, dict) else getattr(created, "id", None)
-    if not resolved:
-        raise RuntimeError("Agent Runtime session did not include an ID")
-    return str(resolved)
+    with tracer.start_as_current_span("agent_runtime.ensure_session") as span:
+        span.set_attribute("agent.session.reused", bool(session_id))
+        if session_id:
+            span.set_attribute("agent.session.id", session_id)
+            return session_id
+        created = await agent.async_create_session(user_id=uid)
+        resolved = created.get("id") or created.get("session_id") if isinstance(created, dict) else getattr(created, "id", None)
+        if not resolved:
+            raise RuntimeError("Agent Runtime session did not include an ID")
+        resolved_str = str(resolved)
+        span.set_attribute("agent.session.id", resolved_str)
+        return resolved_str
 
 
 def _apply_tool_outputs(
@@ -242,126 +253,149 @@ async def chat_stream(payload: ChatRequest, user=Depends(verify_firebase_user)):
         raise HTTPException(status_code=422, detail="Message cannot be empty")
 
     async def event_generator() -> AsyncIterator[str]:
-        try:
-            agent = get_agent()
-            session_id = await _ensure_session(agent, uid, payload.sessionId)
-            yield _sse("session", {"sessionId": session_id})
-            yield _sse("status", {"stage": "thinking", "label": "Thinking…"})
+        with tracer.start_as_current_span("agent_runtime.stream_query") as span:
+            start_ts = time.perf_counter()
+            ttft_ms: float | None = None
+            tool_call_count = 0
+            span.set_attribute("agent.name", "restaurant_supervisor")
+            span.set_attribute("agent.streaming_mode", "sse")
+            try:
+                agent = get_agent()
+                session_id = await _ensure_session(agent, uid, payload.sessionId)
+                span.set_attribute("agent.session.id", session_id)
+                yield _sse("session", {"sessionId": session_id})
+                yield _sse("status", {"stage": "thinking", "label": "Thinking…"})
 
-            text_parts: list[str] = []
-            last_agent_text = ""
-            partial_buffer = ""
-            last_status_key: str | None = "thinking:Thinking…"
-            writing_status_sent = False
-            dish_ids: list[str] = []
-            actions: list[dict[str, Any]] = []
-            latest_order: dict[str, Any] | None = None
+                text_parts: list[str] = []
+                last_agent_text = ""
+                partial_buffer = ""
+                last_status_key: str | None = "thinking:Thinking…"
+                writing_status_sent = False
+                dish_ids: list[str] = []
+                actions: list[dict[str, Any]] = []
+                latest_order: dict[str, Any] | None = None
 
-            async for event in agent.async_stream_query(
-                user_id=uid,
-                session_id=session_id,
-                message=text,
-                run_config={"streaming_mode": "sse"},
-            ):
-                if not isinstance(event, dict):
-                    continue
-
-                code = event.get("error_code") or event.get("errorCode")
-                if code is not None or event.get("error"):
-                    detail = str(event.get("error_message") or event.get("error") or code)
-                    if "429" in detail.upper() or "RESOURCE_EXHAUSTED" in detail.upper():
-                        yield _sse("error", {"status": 503, "detail": "AI capacity temporarily unavailable. Please retry."})
-                    else:
-                        yield _sse("error", {"status": 502, "detail": "Agent Runtime execution failed"})
-                    return
-
-                content = event.get("content") or {}
-                if not isinstance(content, dict):
-                    continue
-
-                parts = content.get("parts") or []
-                latest_order, state_changed, tool_calls = _apply_tool_outputs(
-                    parts, dish_ids, actions, latest_order
-                )
-                for call_name, call_args in tool_calls:
-                    stage, label = _status_for_tool(call_name, call_args)
-                    status_key = f"{stage}:{label}"
-                    if status_key != last_status_key:
-                        last_status_key = status_key
-                        writing_status_sent = False
-                        yield _sse("status", {"stage": stage, "label": label})
-
-                if state_changed:
-                    yield _sse("state", {
-                        "dish_ids": list(dish_ids),
-                        "order": latest_order,
-                        "ui_action": _select_ui_action(actions, dish_ids),
-                    })
-
-                author = event.get("author")
-                if not author or author in ("user", "tool"):
-                    continue
-                if any(isinstance(p, dict) and ("function_call" in p or "functionCall" in p) for p in parts):
-                    continue
-
-                if any(
-                    isinstance(p, dict) and p.get("thought") and isinstance(p.get("text"), str) and p.get("text").strip()
-                    for p in parts
+                async for event in agent.async_stream_query(
+                    user_id=uid,
+                    session_id=session_id,
+                    message=text,
+                    run_config={"streaming_mode": "sse"},
                 ):
-                    thought_key = "thinking:Reasoning through options…"
-                    if last_status_key != thought_key:
-                        last_status_key = thought_key
-                        yield _sse("status", {"stage": "thinking", "label": "Reasoning through options…"})
+                    if not isinstance(event, dict):
+                        continue
 
-                chunk_text = "".join(
-                    p.get("text", "")
-                    for p in parts
-                    if isinstance(p, dict) and not p.get("thought") and isinstance(p.get("text"), str)
-                )
-                if event.get("partial"):
-                    if chunk_text:
+                    code = event.get("error_code") or event.get("errorCode")
+                    if code is not None or event.get("error"):
+                        detail = str(event.get("error_message") or event.get("error") or code)
+                        span.set_status(Status(StatusCode.ERROR, detail[:200]))
+                        if "429" in detail.upper() or "RESOURCE_EXHAUSTED" in detail.upper():
+                            yield _sse("error", {"status": 503, "detail": "AI capacity temporarily unavailable. Please retry."})
+                        else:
+                            yield _sse("error", {"status": 502, "detail": "Agent Runtime execution failed"})
+                        return
+
+                    content = event.get("content") or {}
+                    if not isinstance(content, dict):
+                        continue
+
+                    parts = content.get("parts") or []
+                    latest_order, state_changed, tool_calls = _apply_tool_outputs(
+                        parts, dish_ids, actions, latest_order
+                    )
+                    for call_name, call_args in tool_calls:
+                        tool_call_count += 1
+                        stage, label = _status_for_tool(call_name, call_args)
+                        status_key = f"{stage}:{label}"
+                        if status_key != last_status_key:
+                            last_status_key = status_key
+                            writing_status_sent = False
+                            span.add_event("agent.status", {"stage": stage, "tool": call_name})
+                            yield _sse("status", {"stage": stage, "label": label})
+
+                    if state_changed:
+                        yield _sse("state", {
+                            "dish_ids": list(dish_ids),
+                            "order": latest_order,
+                            "ui_action": _select_ui_action(actions, dish_ids),
+                        })
+
+                    author = event.get("author")
+                    if not author or author in ("user", "tool"):
+                        continue
+                    if any(isinstance(p, dict) and ("function_call" in p or "functionCall" in p) for p in parts):
+                        continue
+
+                    if any(
+                        isinstance(p, dict) and p.get("thought") and isinstance(p.get("text"), str) and p.get("text").strip()
+                        for p in parts
+                    ):
+                        thought_key = "thinking:Reasoning through options…"
+                        if last_status_key != thought_key:
+                            last_status_key = thought_key
+                            yield _sse("status", {"stage": "thinking", "label": "Reasoning through options…"})
+
+                    chunk_text = "".join(
+                        p.get("text", "")
+                        for p in parts
+                        if isinstance(p, dict) and not p.get("thought") and isinstance(p.get("text"), str)
+                    )
+                    if event.get("partial"):
+                        if chunk_text:
+                            if ttft_ms is None:
+                                ttft_ms = round((time.perf_counter() - start_ts) * 1000, 2)
+                                span.set_attribute("gen_ai.time_to_first_token_ms", ttft_ms)
+                            if not writing_status_sent:
+                                writing_status_sent = True
+                                last_status_key = "writing:Writing response…"
+                                yield _sse("status", {"stage": "writing", "label": "Writing response…"})
+                            partial_buffer += chunk_text
+                            yield _sse("delta", {"text": chunk_text})
+                        continue
+
+                    visible = _visible_text_from_parts(parts)
+                    if visible:
+                        if ttft_ms is None:
+                            ttft_ms = round((time.perf_counter() - start_ts) * 1000, 2)
+                            span.set_attribute("gen_ai.time_to_first_token_ms", ttft_ms)
                         if not writing_status_sent:
                             writing_status_sent = True
                             last_status_key = "writing:Writing response…"
                             yield _sse("status", {"stage": "writing", "label": "Writing response…"})
-                        partial_buffer += chunk_text
-                        yield _sse("delta", {"text": chunk_text})
-                    continue
+                        if partial_buffer:
+                            # Avoid re-emitting text already streamed via partial chunks
+                            if visible.startswith(partial_buffer) and len(visible) > len(partial_buffer):
+                                yield _sse("delta", {"text": visible[len(partial_buffer):]})
+                            partial_buffer = ""
+                        else:
+                            prefix = "\n" if (last_agent_text and text_parts) else ""
+                            yield _sse("delta", {"text": prefix + visible})
+                        last_agent_text = visible
+                        if event.get("turnComplete") or event.get("is_final_response"):
+                            text_parts.append(visible)
 
-                visible = _visible_text_from_parts(parts)
-                if visible:
-                    if not writing_status_sent:
-                        writing_status_sent = True
-                        last_status_key = "writing:Writing response…"
-                        yield _sse("status", {"stage": "writing", "label": "Writing response…"})
-                    if partial_buffer:
-                        # Avoid re-emitting text already streamed via partial chunks
-                        if visible.startswith(partial_buffer) and len(visible) > len(partial_buffer):
-                            yield _sse("delta", {"text": visible[len(partial_buffer):]})
-                        partial_buffer = ""
-                    else:
-                        prefix = "\n" if (last_agent_text and text_parts) else ""
-                        yield _sse("delta", {"text": prefix + visible})
-                    last_agent_text = visible
-                    if event.get("turnComplete") or event.get("is_final_response"):
-                        text_parts.append(visible)
-
-            final_text = "\n".join(text_parts).strip() or last_agent_text or "How can I help with your order?"
-            yield _sse("done", {
-                "agent": "restaurant_supervisor",
-                "reply": final_text,
-                "message": final_text,
-                "sessionId": session_id,
-                "ui_action": _select_ui_action(actions, dish_ids),
-                "dish_ids": dish_ids,
-                "order": latest_order,
-            })
-        except Exception as exc:
-            logger.exception("Agent Runtime stream failed: %s", type(exc).__name__)
-            if "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc).upper():
-                yield _sse("error", {"status": 503, "detail": "AI capacity temporarily unavailable. Please retry."})
-            else:
-                yield _sse("error", {"status": 502, "detail": "AI service temporarily unavailable"})
+                ui_action = _select_ui_action(actions, dish_ids)
+                span.set_attribute("agent.tool_calls.count", tool_call_count)
+                span.set_attribute("agent.dish_ids.count", len(dish_ids))
+                if ui_action:
+                    span.set_attribute("agent.ui_action.type", str(ui_action.get("type", "")))
+                final_text = "\n".join(text_parts).strip() or last_agent_text or "How can I help with your order?"
+                yield _sse("done", {
+                    "agent": "restaurant_supervisor",
+                    "reply": final_text,
+                    "message": final_text,
+                    "sessionId": session_id,
+                    "ui_action": ui_action,
+                    "dish_ids": dish_ids,
+                    "order": latest_order,
+                })
+            except Exception as exc:
+                span.record_exception(exc)
+                span.set_status(Status(StatusCode.ERROR, type(exc).__name__))
+                logger.exception("Agent Runtime stream failed: %s", type(exc).__name__)
+                if "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc).upper():
+                    yield _sse("error", {"status": 503, "detail": "AI capacity temporarily unavailable. Please retry."})
+                else:
+                    yield _sse("error", {"status": 502, "detail": "AI service temporarily unavailable"})
 
     return StreamingResponse(
         event_generator(),
@@ -381,71 +415,82 @@ async def chat(payload: ChatRequest, user=Depends(verify_firebase_user)):
     if not text:
         raise HTTPException(status_code=422, detail="Message cannot be empty")
 
-    try:
-        agent = get_agent()
-        session_id = await _ensure_session(agent, uid, payload.sessionId)
+    with tracer.start_as_current_span("agent_runtime.query") as span:
+        span.set_attribute("agent.name", "restaurant_supervisor")
+        try:
+            agent = get_agent()
+            session_id = await _ensure_session(agent, uid, payload.sessionId)
+            span.set_attribute("agent.session.id", session_id)
 
-        text_parts: list[str] = []
-        last_agent_text = ""
-        dish_ids: list[str] = []
-        actions: list[dict[str, Any]] = []
-        latest_order: dict[str, Any] | None = None
+            text_parts: list[str] = []
+            last_agent_text = ""
+            dish_ids: list[str] = []
+            actions: list[dict[str, Any]] = []
+            latest_order: dict[str, Any] | None = None
 
-        async for event in agent.async_stream_query(
-            user_id=uid,
-            session_id=session_id,
-            message=text,
-        ):
-            if not isinstance(event, dict):
-                continue
-
-            code = event.get("error_code") or event.get("errorCode")
-            if code is not None or event.get("error"):
-                detail = str(event.get("error_message") or event.get("error") or code)
-                if "429" in detail.upper() or "RESOURCE_EXHAUSTED" in detail.upper():
-                    raise HTTPException(
-                        status_code=503,
-                        detail="AI capacity temporarily unavailable. Please retry.",
-                        headers={"Retry-After": "30"},
-                    )
-                raise HTTPException(status_code=502, detail="Agent Runtime execution failed")
-
-            content = event.get("content") or {}
-            if not isinstance(content, dict):
-                continue
-
-            parts = content.get("parts") or []
-            latest_order, _, _ = _apply_tool_outputs(parts, dish_ids, actions, latest_order)
-
-            if event.get("author") and event.get("author") not in ("user", "tool") and not event.get("partial"):
-                if any(isinstance(p, dict) and ("function_call" in p or "functionCall" in p) for p in parts):
+            async for event in agent.async_stream_query(
+                user_id=uid,
+                session_id=session_id,
+                message=text,
+            ):
+                if not isinstance(event, dict):
                     continue
-                visible = _visible_text_from_parts(parts)
-                if visible:
-                    last_agent_text = visible
-                if visible and (event.get("turnComplete") or event.get("is_final_response")):
-                    text_parts.append(visible)
 
-        selected_action = _select_ui_action(actions, dish_ids)
-        final_text = "\n".join(text_parts).strip() or last_agent_text or "How can I help with your order?"
+                code = event.get("error_code") or event.get("errorCode")
+                if code is not None or event.get("error"):
+                    detail = str(event.get("error_message") or event.get("error") or code)
+                    span.set_status(Status(StatusCode.ERROR, detail[:200]))
+                    if "429" in detail.upper() or "RESOURCE_EXHAUSTED" in detail.upper():
+                        raise HTTPException(
+                            status_code=503,
+                            detail="AI capacity temporarily unavailable. Please retry.",
+                            headers={"Retry-After": "30"},
+                        )
+                    raise HTTPException(status_code=502, detail="Agent Runtime execution failed")
 
-        return ChatResponse(
-            reply=final_text,
-            message=final_text,
-            sessionId=session_id,
-            ui_action=selected_action,
-            dish_ids=dish_ids,
-            order=latest_order,
-        )
+                content = event.get("content") or {}
+                if not isinstance(content, dict):
+                    continue
 
-    except HTTPException:
-        raise
-    except Exception as exc:
-        logger.exception("Agent Runtime request failed: %s", type(exc).__name__)
-        if "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc).upper():
-            raise HTTPException(
-                status_code=503,
-                detail="AI capacity temporarily unavailable. Please retry.",
-                headers={"Retry-After": "30"},
-            ) from None
-        raise HTTPException(status_code=502, detail="AI service temporarily unavailable") from None
+                parts = content.get("parts") or []
+                latest_order, _, _ = _apply_tool_outputs(parts, dish_ids, actions, latest_order)
+
+                if event.get("author") and event.get("author") not in ("user", "tool") and not event.get("partial"):
+                    if any(isinstance(p, dict) and ("function_call" in p or "functionCall" in p) for p in parts):
+                        continue
+                    visible = _visible_text_from_parts(parts)
+                    if visible:
+                        last_agent_text = visible
+                    if visible and (event.get("turnComplete") or event.get("is_final_response")):
+                        text_parts.append(visible)
+
+            selected_action = _select_ui_action(actions, dish_ids)
+            span.set_attribute("agent.dish_ids.count", len(dish_ids))
+            if selected_action:
+                span.set_attribute("agent.ui_action.type", str(selected_action.get("type", "")))
+            final_text = "\n".join(text_parts).strip() or last_agent_text or "How can I help with your order?"
+
+            return ChatResponse(
+                reply=final_text,
+                message=final_text,
+                sessionId=session_id,
+                ui_action=selected_action,
+                dish_ids=dish_ids,
+                order=latest_order,
+            )
+
+        except HTTPException as exc:
+            span.record_exception(exc)
+            span.set_status(Status(StatusCode.ERROR, str(exc.status_code)))
+            raise
+        except Exception as exc:
+            span.record_exception(exc)
+            span.set_status(Status(StatusCode.ERROR, type(exc).__name__))
+            logger.exception("Agent Runtime request failed: %s", type(exc).__name__)
+            if "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc).upper():
+                raise HTTPException(
+                    status_code=503,
+                    detail="AI capacity temporarily unavailable. Please retry.",
+                    headers={"Retry-After": "30"},
+                ) from None
+            raise HTTPException(status_code=502, detail="AI service temporarily unavailable") from None

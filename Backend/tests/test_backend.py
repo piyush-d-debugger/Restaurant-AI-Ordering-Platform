@@ -213,3 +213,44 @@ def test_chat_session_prewarm():
     finally:
         backend_main.get_agent = orig_get_agent
         backend_main.app.dependency_overrides.clear()
+
+
+def test_opentelemetry_spans_recorded():
+    from fastapi import FastAPI
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+    import telemetry
+
+    telemetry._PROVIDER = None
+    telemetry._INSTRUMENTED = False
+    exporter = InMemorySpanExporter()
+    provider = telemetry.configure_telemetry(FastAPI(), service_name="restaurant-test", exporter=exporter)
+    assert provider is not None
+
+    backend_main.app.dependency_overrides[auth_utils.verify_firebase_user] = lambda: {"uid": "otel-user"}
+
+    class FakeAgent:
+        async def async_create_session(self, user_id: str):
+            return {"id": "sess-otel-1"}
+
+        async def async_stream_query(self, user_id: str, session_id: str, message: str, run_config: dict | None = None):
+            yield {"author": "sales_agent", "partial": True, "content": {"parts": [{"text": "Hello!"}]}}
+            yield {"author": "sales_agent", "partial": False, "turnComplete": True, "content": {"parts": [{"text": "Hello!"}]}}
+
+    orig_get_agent = backend_main.get_agent
+    backend_main.get_agent = lambda: FakeAgent()
+    try:
+        res = client.post("/api/chat/session")
+        assert res.status_code == 200
+        res_stream = client.post("/api/chat/stream", json={"message": "hi"})
+        assert res_stream.status_code == 200
+        provider.force_flush()
+        spans = exporter.get_finished_spans()
+        span_names = {s.name for s in spans}
+        assert "agent_runtime.ensure_session" in span_names
+        assert "agent_runtime.stream_query" in span_names
+        stream_span = next(s for s in spans if s.name == "agent_runtime.stream_query")
+        assert "gen_ai.time_to_first_token_ms" in stream_span.attributes
+    finally:
+        backend_main.get_agent = orig_get_agent
+        backend_main.app.dependency_overrides.clear()
+        exporter.clear()

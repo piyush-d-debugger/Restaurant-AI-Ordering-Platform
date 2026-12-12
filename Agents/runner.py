@@ -27,7 +27,32 @@ LOCATION = os.getenv("AGENT_RUNTIME_LOCATION", "us-central1")
 ENGINE_ID = os.getenv("AGENT_ENGINE_ID")
 
 
+def configure_local_otel() -> None:
+    """Enable ADK OpenTelemetry export locally when OTLP or Console exporter is requested."""
+    endpoint = (os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT") or "").strip()
+    console = (os.getenv("OTEL_CONSOLE_EXPORTER") or "").strip().lower() in {"1", "true", "yes"}
+    if not endpoint and not console:
+        return
+    try:
+        from opentelemetry import trace
+        from opentelemetry.sdk.resources import Resource
+        from opentelemetry.sdk.trace import TracerProvider
+        from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
+
+        provider = TracerProvider(resource=Resource.create({"service.name": "restaurant-bot-agents-local"}))
+        if endpoint:
+            from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+
+            provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+        if console:
+            provider.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))
+        trace.set_tracer_provider(provider)
+    except Exception:
+        pass
+
+
 def build_runner(agent=root_agent):
+    configure_local_otel()
     if ENGINE_ID:
         kw = dict(project=PROJECT_ID, location=LOCATION, agent_engine_id=ENGINE_ID)
         session_service = VertexAiSessionService(**kw)
